@@ -111,3 +111,50 @@ export interface BudgetReview {
   acted_by_name: string;
   acted_at: string;
 }
+
+/** Task 88: one row of budget/transactions/ (rmis-backend TransactionSerializer). */
+export interface Transaction {
+  id: number;
+  created_at: string;
+  display_time: string;
+  project: number | null;
+  project_ref: number;
+  project_code: string;
+  project_title: string;
+  college: string;
+  project_leader: string;
+  actor_name: string;
+  actor_role: string;
+  event: string;
+  description: string;
+  remarks: string;
+  amount: string | null;
+  previous: unknown;
+  new: unknown;
+}
+
+export interface TransactionPage {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Transaction[];
+}
+
+export interface TransactionFilterChoices {
+  projects: { id: number; project_code: string; project_title: string }[];
+  colleges: string[];
+  leaders: { id: number; name: string }[];
+  events: string[];
+}
+
+export interface TransactionFilters {
+  page?: number;
+  page_size?: number;
+  q?: string;
+  project?: string;
+  college?: string;
+  leader?: string;
+  event?: string;
+  date_from?: string;
+  date_to?: string;
+}

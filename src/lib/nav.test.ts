@@ -117,3 +117,21 @@ describe("Procurement Analytics in the sidebar (client Task 82, 2026-11-18)", ()
     expect(analytics("project_staff")).toBe(false);
   });
 });
+
+describe("Transactions in the sidebar (client Task 88, 2026-11-27)", () => {
+  it("shows for System Admin, Finance/Accounting/Budget and Procurement Officer - LIB only", () => {
+    expect(visibleTargets("system_admin", "system_admin")).toContain("/transactions");
+    expect(visibleTargets("finance", "finance_budget")).toContain("/transactions");
+    expect(visibleTargets("procurement", "procurement_officer_lib")).toContain("/transactions");
+    for (const [tier, role] of [
+      ["institution_oversight", "vprei"],
+      ["institution_oversight", "university_admin"],
+      ["campus_coordination", "crc_chair"],
+      ["college_oversight", "riuh"],
+      ["project_management", "project_leader"],
+      ["execution", "project_staff"],
+    ] as const) {
+      expect(visibleTargets(tier, role)).not.toContain("/transactions");
+    }
+  });
+});

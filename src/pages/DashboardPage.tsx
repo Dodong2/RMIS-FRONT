@@ -5,6 +5,7 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { AppShell } from "../components/layout/AppShell";
 import { NoActualData } from "../components/common/NoActualData";
 import { ProcurementDashboard } from "../components/dashboard/ProcurementDashboard";
+import { TransactionsCard } from "../components/dashboard/TransactionsCard";
 import { StaffDashboard } from "../components/dashboard/StaffDashboard";
 import { useAuth } from "../context/AuthContext";
 import { authApi } from "../lib/authApi";
@@ -1085,7 +1086,21 @@ function DashboardSwitch() {
   // Client 2026-10-20: Project Staff get a dashboard of their own assigned tasks.
   if (user?.role?.code === "project_staff") return <StaffDashboard />;
   // 2026-10-22 (Figma ProcurementOfficerDashboard): one dashboard for every Procurement Officer - LIB account.
-  if (user?.role?.code === "procurement_officer_lib") return <ProcurementDashboard />;
+  if (user?.role?.code === "procurement_officer_lib")
+    return (
+      <>
+        <TransactionsCard />
+        <ProcurementDashboard />
+      </>
+    );
+  // Client Task 88 (2026-11-27): Finance sees its campus Transactions count on top of the dashboard
+  if (user?.role?.code === "finance_budget")
+    return (
+      <>
+        <TransactionsCard />
+        <DashboardContent />
+      </>
+    );
   return <DashboardContent />;
 }
 

@@ -1,6 +1,6 @@
 import { apiClient } from "./apiClient";
 import { downloadReport } from "./reportsApi";
-import type { BudgetStep, FinanceEditRow, LibAllocation, LibItem, LibItemInput, LineItem, LineItemBudget, LineItemCategory } from "../types/budget";
+import type { BudgetStep, FinanceEditRow, LibAllocation, LibItem, LibItemInput, LineItem, LineItemBudget, LineItemCategory, TransactionFilterChoices, TransactionFilters, TransactionPage } from "../types/budget";
 
 export const budgetApi = {
   getBudgets: async (project?: number): Promise<LineItemBudget[]> => {
@@ -79,4 +79,14 @@ export const budgetApi = {
   deleteLibItem: async (id: number): Promise<void> => {
     await apiClient.delete(`/api/budget/lib-items/${id}/`);
   },
+  getTransactions: async (filters: TransactionFilters): Promise<TransactionPage> => {
+    const { data } = await apiClient.get("/api/budget/transactions/", { params: filters });
+    return data;
+  },
+  getTransactionFilters: async (): Promise<TransactionFilterChoices> => {
+    const { data } = await apiClient.get("/api/budget/transactions/filters/");
+    return data;
+  },
+  exportTransactions: (filters: TransactionFilters, fileFormat: "xlsx" | "pdf") =>
+    downloadReport("/api/budget/transactions/export/", { ...filters, page: undefined, page_size: undefined, file_format: fileFormat }, `transactions.${fileFormat}`),
 };

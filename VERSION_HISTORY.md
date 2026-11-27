@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.27.1551**
+**Latest version: 2026.11.27.1557**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.27.1557
+
+- **Date and time:** 2026-11-27 15:57 (Asia/Manila)
+- **Category:** Feature (UI)
+- **Summary:** New Transactions page (sidebar: Procurement, Realignment & Financial Monitoring > Transactions) for System Admin, Finance/Accounting/Budget and Procurement Officer - LIB. It lists the approved and processed LIB, procurement, realignment and disbursement actions of the user's campus projects (System Admin: all, incl. deleted projects), newest first, 20 per page, with search, project (incl. old/deleted), College, Project Leader, action and date-range filters, and Export Excel / Export PDF of every row that matches the filters. Finance and Procurement dashboards get a Transactions card (this month and total) with Open Transactions.
+- **Affected modules:** Budget / Procurement (Transactions), Dashboard
+- **Notes:** Client Task 88-B. Needs rmis-backend 57d6b6b with accounts 0038 migrated (Task 88-A, version 2026.11.27.1551).
 
 ### 2026.11.27.1551
 

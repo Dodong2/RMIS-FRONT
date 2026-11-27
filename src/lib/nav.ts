@@ -138,6 +138,14 @@ export const NAV_SECTIONS: NavSection[] = [
         tiers: ["system_admin", "institution_oversight", "procurement", "finance", "project_management"],
         ready: true,
       },
+      {
+        // Client Task 88 (2026-11-27): approved and processed budget/procurement actions
+        label: "Transactions",
+        to: "/transactions",
+        icon: "receipt",
+        tiers: ["system_admin", "finance", "procurement"],
+        ready: true,
+      },
     ],
   },
   {
