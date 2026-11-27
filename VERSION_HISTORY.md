@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.18.2250**
+**Latest version: 2026.11.27.1551**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.27.1551
+
+- **Date and time:** 2026-11-27 15:51 (Asia/Manila)
+- **Category:** Feature (backend)
+- **Summary:** Transactions on the backend: the saved budget and procurement actions (Event Logs Budget) can now be listed, filtered (project incl. deleted ones, date range, College, Project Leader, action, search), paged and exported to Excel or PDF by System Admin, Finance/Accounting/Budget and Procurement Officer - LIB, each campus role only for its own campus. CRC/CRD actions on a LIB are now saved too (earlier ones were not). No page yet.
+- **Affected modules:** Budget (Event Logs Budget / Transactions)
+- **Notes:** Client Task 88-A, rmis-backend 57d6b6b. Needs accounts 0038 migrated. The page comes in Task 88-B.
 
 ### 2026.11.18.2250
 
