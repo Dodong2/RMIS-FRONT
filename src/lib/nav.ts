@@ -161,6 +161,14 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Document and Records Management", to: "/documents", icon: "file", tiers: ALL_RESEARCH_BUT_STAFF, ready: true },
       { label: "Research Outputs", to: "/outputs", icon: "book", tiers: ALL_RESEARCH_BUT_STAFF, ready: true },
       { label: "Monitoring & Evaluation", to: "/monitoring", icon: "activity", tiers: ALL_RESEARCH, ready: true },
+      {
+        // Client Task 89 (2026-11-27): report status and generated forms per project
+        label: "Project Progress Reports",
+        to: "/progress-reports",
+        icon: "reports",
+        tiers: ["system_admin", "project_management", "college_oversight", "campus_coordination"],
+        ready: true,
+      },
       { label: "Accomplishment Report", to: "/accomplishment", icon: "clipboard", tiers: ["execution"], ready: true },
       {
         label: "Risk Management",

@@ -135,5 +135,7 @@ export const COMPLIANCE_ROLE_CODES = ["system_admin", "vprei", "university_admin
 // Client Task 82 (2026-11-18): Procurement Analytics; matches the backend's procurement.view_analytics.
 // Client Task 88 (2026-11-27): Transactions page, campus-scoped on the backend (transactions.view)
 export const TRANSACTIONS_ROLE_CODES = ["system_admin", "finance_budget", "procurement_officer_lib"];
+// Client Task 89 (2026-11-27): Project Progress Reports page (progress_reports.view)
+export const PROGRESS_REPORT_ROLE_CODES = ["system_admin", "project_leader", "riuh", "crc_chair"];
 export const PROCUREMENT_ANALYTICS_ROLE_CODES = ["system_admin", "procurement_officer_lib", "university_admin"];
 export const PROJECT_PAGE_ROLE_CODES = Object.keys(ROLE_META).filter((code) => code !== "project_staff");

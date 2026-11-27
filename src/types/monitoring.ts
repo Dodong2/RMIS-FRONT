@@ -226,3 +226,25 @@ export interface QuarterlyReport {
 }
 
 export type QuarterlyReportEdit = Partial<Pick<QuarterlyReport, "accomplishments" | "issues" | "evidence" | "recommendations">>;
+
+/** Task 89: one row of monitoring/progress-reports/ (rmis-backend progress_row). */
+export interface ProjectProgressRow {
+  id: number;
+  project_code: string;
+  title: string;
+  campus: string;
+  college: string;
+  project_leader: string;
+  status: string;
+  monthly: { count: number; latest_period: string | null };
+  midterm: { count: number; years: number[] };
+  terminal: { submitted: boolean; certified: boolean };
+  quarterly: { count: number; approved: number; latest: { year: number; quarter: number; status: QuarterlyReportStatus } | null };
+}
+
+export interface ProjectProgressPage {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: ProjectProgressRow[];
+}

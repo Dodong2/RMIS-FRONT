@@ -25,6 +25,7 @@ import DisbursementsPage from "./pages/DisbursementsPage";
 import CompliancePage from "./pages/CompliancePage";
 import ProcurementAnalyticsPage from "./pages/ProcurementAnalyticsPage";
 import TransactionsPage from "./pages/TransactionsPage";
+import ProgressReportsPage from "./pages/ProgressReportsPage";
 import DocumentsPage from "./pages/DocumentsPage";
 import OutputsPage from "./pages/OutputsPage";
 import MonitoringPage from "./pages/MonitoringPage";
@@ -39,7 +40,7 @@ import ProcurementPage from "./pages/ProcurementPage";
 import BudgetSyncPage from "./pages/BudgetSyncPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { RoleGate } from "./components/RoleGate";
-import { COMPLIANCE_ROLE_CODES, DSS_VIEW_ROLE_CODES, PROCUREMENT_ANALYTICS_ROLE_CODES, TRANSACTIONS_ROLE_CODES, PROJECT_PAGE_ROLE_CODES, REGISTRATION_ROLE_CODES } from "./lib/roles";
+import { COMPLIANCE_ROLE_CODES, DSS_VIEW_ROLE_CODES, PROCUREMENT_ANALYTICS_ROLE_CODES, PROGRESS_REPORT_ROLE_CODES, TRANSACTIONS_ROLE_CODES, PROJECT_PAGE_ROLE_CODES, REGISTRATION_ROLE_CODES } from "./lib/roles";
 
 export default function App() {
   return (
@@ -305,6 +306,16 @@ export default function App() {
               ]}
             >
               <DisbursementsPage />
+            </RoleGate>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/progress-reports"
+        element={
+          <ProtectedRoute>
+            <RoleGate allow={PROGRESS_REPORT_ROLE_CODES}>
+              <ProgressReportsPage />
             </RoleGate>
           </ProtectedRoute>
         }

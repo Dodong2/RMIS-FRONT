@@ -9,6 +9,7 @@ import type {
   ObjectiveAccomplishment,
   ProjectEvaluation,
   ProjectMonitoringStatus,
+  ProjectProgressPage,
   QuarterlyReport,
   QuarterlyReportEdit,
   QuarterlyReportStatus,
@@ -18,6 +19,10 @@ import type {
 } from "../types/monitoring";
 
 export const monitoringApi = {
+  getProgressReports: async (params: { q?: string; college?: string; page?: number; page_size?: number }): Promise<ProjectProgressPage> => {
+    const { data } = await apiClient.get("/api/monitoring/progress-reports/", { params });
+    return data;
+  },
   getProjectStatus: async (projectId: number): Promise<ProjectMonitoringStatus> => {
     const { data } = await apiClient.get(`/api/monitoring/status/${projectId}/`);
     return data;
