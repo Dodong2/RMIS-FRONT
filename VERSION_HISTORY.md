@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.27.1557**
+**Latest version: 2026.11.27.1601**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.27.1601
+
+- **Date and time:** 2026-11-27 16:01 (Asia/Manila)
+- **Category:** Feature (backend)
+- **Summary:** Project Progress Reports on the backend: one row per project with its Monthly (count, latest month), Midterm/Appendix E (years), Terminal/Appendix F (submitted, certified) and R&D Quarterly (count, approved, latest quarter and status) reports, with search, College filter and paging. Only System Admin, Project Leader (own projects), RIUH (its campus and College Unit) and CRC/CRD (its campus). The existing Monitoring & Evaluation tabs, Quarterly Reports and Reports & Data Export are unchanged for every role. No page yet.
+- **Affected modules:** Monitoring & Evaluation (Project Progress Reports)
+- **Notes:** Client Task 89-A, rmis-backend 8bb49b4. Needs accounts 0039 migrated. The page comes in Task 89-B.
 
 ### 2026.11.27.1557
 
