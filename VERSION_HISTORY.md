@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.27.1606**
+**Latest version: 2026.11.27.1618**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.27.1618
+
+- **Date and time:** 2026-11-27 16:18 (Asia/Manila)
+- **Category:** Feature (backend)
+- **Summary:** Work Plan milestone changes after registration on the backend. The Project Leader proposes a change (Activity, Start/Target Date, Objective, Deliverable, Remarks) with a reason; the milestone is locked until the RIUH of the project's campus and College Unit confirms (the change is applied) or returns it with remarks. On submit the RIUH gets an e-mail; on confirm the CRC/CRD of the campus gets an e-mail. Each change shows the old and new values, who submitted it and which RIUH confirmed it. Readable by System Admin, Project Leader (own projects), RIUH and CRC/CRD. No page yet.
+- **Affected modules:** Project Management (Work Plan), Monitoring
+- **Notes:** Client Task 90-A, rmis-backend 7b2a20f. Needs research_projects 0020 and accounts 0040 migrated. The page comes in Task 90-B.
 
 ### 2026.11.27.1606
 
