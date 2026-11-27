@@ -2,7 +2,7 @@ import type { ExcelReviewIssue } from "./excelReview";
 import type { RegistrationPayload } from "./registrationDraft";
 import { apiClient, idempotent } from "./apiClient";
 import { downloadReport } from "./reportsApi";
-import type { AdminChoice, AdminChoiceInput, AdminChoiceKind, Milestone, Program, Project, ProjectEndorser, ProjectHistoryEvent, ProjectStatusHistory, ProjectTeamMember, Study, TargetBeneficiary, LibImportRow, WorkPlanImportRow } from "../types/research";
+import type { AdminChoice, AdminChoiceInput, AdminChoiceKind, Milestone, MilestoneChange, MilestoneChangeField, MilestoneChangePage, MilestoneChangeParams, Program, Project, ProjectEndorser, ProjectHistoryEvent, ProjectStatusHistory, ProjectTeamMember, Study, TargetBeneficiary, LibImportRow, WorkPlanImportRow } from "../types/research";
 import type { AdminUser } from "../types/auth";
 import type { LibAllocation, LineItemBudget } from "../types/budget";
 
@@ -261,6 +261,22 @@ export const researchApi = {
     }>,
   ): Promise<Milestone> => {
     const { data } = await apiClient.patch(`/api/milestones/${id}/`, payload);
+    return data;
+  },
+  getMilestoneChanges: async (params: MilestoneChangeParams): Promise<MilestoneChangePage> => {
+    const { data } = await apiClient.get("/api/milestone-changes/", { params });
+    return data;
+  },
+  requestMilestoneChange: async (payload: {
+    milestone: number;
+    reason: string;
+    changes: Partial<Record<MilestoneChangeField, string | null>>;
+  }): Promise<MilestoneChange> => {
+    const { data } = await apiClient.post("/api/milestone-changes/", payload, idempotent());
+    return data;
+  },
+  decideMilestoneChange: async (id: number, action: "confirm" | "return", remarks = ""): Promise<MilestoneChange> => {
+    const { data } = await apiClient.post(`/api/milestone-changes/${id}/${action}/`, { remarks });
     return data;
   },
   deleteMilestone: async (id: number): Promise<void> => {

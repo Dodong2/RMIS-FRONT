@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { procurementRequestsQuery, realignmentsQuery, useBudgets, useProjects } from "../../lib/queries";
-import { PROCUREMENT_EVENTS, useRealtime } from "../../hooks/useRealtime";
-import { initialsFrom, personName, resolveTier, roleLabel, roleScopeLine } from "../../lib/roles";
+import { MILESTONE_CHANGE_EVENTS, PROCUREMENT_EVENTS, useRealtime } from "../../hooks/useRealtime";
+import { researchApi } from "../../lib/researchApi";
+import { MILESTONE_CHANGE_REVIEW_ROLE_CODES, initialsFrom, personName, resolveTier, roleLabel, roleScopeLine } from "../../lib/roles";
 import { protoRoleStyle } from "../../lib/protoRole";
 import { riskApi } from "../../lib/riskApi";
 import { libToDo } from "../../lib/libWorkflow";
@@ -52,6 +53,17 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
   const procurementQ = useQuery({ ...procurementRequestsQuery(), enabled: isProcurementLeader || isProcurementOffice });
   const queryClient = useQueryClient();
   useRealtime(PROCUREMENT_EVENTS, () => queryClient.invalidateQueries({ queryKey: procurementRequestsQuery().queryKey }));
+  // Client Task 90 (2026-11-27): RIUH/System Admin see pending changes, CRC/CRD the ones RIUH confirmed and the Project
+  // Leader the returned ones, both for the last 7 days (no read state).
+  const roleCode = user?.role?.code ?? "";
+  const [mountedAt] = useState(() => Date.now());
+  const changeStatus = MILESTONE_CHANGE_REVIEW_ROLE_CODES.includes(roleCode) ? "pending" : roleCode === "crc_chair" ? "confirmed" : isLeader ? "returned" : null;
+  const changesQ = useQuery({
+    queryKey: ["milestone-changes", { status: changeStatus, page_size: 50 }],
+    queryFn: () => researchApi.getMilestoneChanges({ status: changeStatus ?? undefined, page_size: 50 }),
+    enabled: changeStatus !== null,
+  });
+  useRealtime(MILESTONE_CHANGE_EVENTS, () => queryClient.invalidateQueries({ queryKey: ["milestone-changes"] }));
   const budgetItems: { key: string; text: string; sub: string; link: string; area: string }[] = [];
   for (const b of watchesLibs ? (budgetsQ.data ?? []) : []) {
     if (!b.is_current || b.line_items.length === 0) continue;
@@ -105,6 +117,22 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
         sub: "Waiting to be received",
         link: "/procurement?view=pending",
         area: "Procurement",
+      });
+    }
+  }
+  if (changeStatus === "pending" && (changesQ.data?.count ?? 0) > 0) {
+    const n = changesQ.data!.count;
+    budgetItems.push({ key: "ms-pending", text: `${n} milestone change${n !== 1 ? "s" : ""} submitted`, sub: "Waiting for RIUH confirmation", link: "/milestone-changes?status=pending", area: "Work Plan" });
+  } else if (changeStatus === "confirmed" || changeStatus === "returned") {
+    const weekAgo = mountedAt - 7 * 24 * 3600 * 1000;
+    for (const c of changesQ.data?.results ?? []) {
+      if (!c.reviewed_at || new Date(c.reviewed_at).getTime() < weekAgo) continue;
+      budgetItems.push({
+        key: `ms${c.id}`,
+        text: `${c.project_code} · ${c.milestone_title}: change ${c.status === "confirmed" ? `confirmed by RIUH ${c.reviewed_by_name ?? ""}` : "returned by RIUH"}`,
+        sub: c.status === "confirmed" ? `Edited by ${c.submitted_by_name}` : c.review_remarks || "Returned",
+        link: `/milestone-changes?status=${c.status}`,
+        area: "Work Plan",
       });
     }
   }

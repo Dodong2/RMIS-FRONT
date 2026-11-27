@@ -92,6 +92,14 @@ export const NAV_SECTIONS: NavSection[] = [
         tiers: [...OVERSIGHT, "project_management", "study_management"],
         ready: true,
       },
+      {
+        // Client Task 90 (2026-11-27): Work Plan changes after registration, confirmed by RIUH
+        label: "Milestone Changes",
+        to: "/milestone-changes",
+        icon: "clipboard",
+        tiers: ["system_admin", "project_management", "college_oversight", "campus_coordination"],
+        ready: true,
+      },
       { label: "Personnel & Tasks", to: "/tasks", icon: "users", tiers: ALL_RESEARCH, ready: true },
     ],
   },

@@ -157,3 +157,25 @@ describe("Project Progress Reports in the sidebar (client Task 89, 2026-11-27)",
     }
   });
 });
+
+describe("Milestone Changes in the sidebar (client Task 90, 2026-11-27)", () => {
+  it("shows for System Admin, Project Leader, RIUH and CRC/CRD only", () => {
+    for (const [tier, role] of [
+      ["system_admin", "system_admin"],
+      ["project_management", "project_leader"],
+      ["college_oversight", "riuh"],
+      ["campus_coordination", "crc_chair"],
+    ] as const) {
+      expect(visibleTargets(tier, role)).toContain("/milestone-changes");
+    }
+    for (const [tier, role] of [
+      ["institution_oversight", "vprei"],
+      ["institution_oversight", "university_admin"],
+      ["finance", "finance_budget"],
+      ["procurement", "procurement_officer_lib"],
+      ["execution", "project_staff"],
+    ] as const) {
+      expect(visibleTargets(tier, role)).not.toContain("/milestone-changes");
+    }
+  });
+});

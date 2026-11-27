@@ -7,6 +7,7 @@ import { NoActualData } from "../components/common/NoActualData";
 import { ProcurementDashboard } from "../components/dashboard/ProcurementDashboard";
 import { TransactionsCard } from "../components/dashboard/TransactionsCard";
 import { ProgressReportsCard } from "../components/dashboard/ProgressReportsCard";
+import { MilestoneChangesCard } from "../components/dashboard/MilestoneChangesCard";
 import { StaffDashboard } from "../components/dashboard/StaffDashboard";
 import { useAuth } from "../context/AuthContext";
 import { authApi } from "../lib/authApi";
@@ -18,7 +19,7 @@ import { riskApi } from "../lib/riskApi";
 import { visibleTargets } from "../lib/nav";
 import { PROJECT_STATUS_LABELS, PROJECT_STATUS_STYLE, SUMMARY_GROUPS, SUMMARY_LABELS, SUMMARY_STYLE, showsLifecycle, summaryGroup } from "../lib/projectStatus";
 import { ReviewStatusBadge } from "../components/projects/ProjectReviewWorkflow";
-import { PROGRESS_REPORT_ROLE_CODES, resolveTier, type RoleTier, initialsFrom, personName } from "../lib/roles";
+import { MILESTONE_CHANGE_ROLE_CODES, PROGRESS_REPORT_ROLE_CODES, resolveTier, type RoleTier, initialsFrom, personName } from "../lib/roles";
 import type {
   BudgetDashboard,
   ComplianceDashboard,
@@ -1102,11 +1103,13 @@ function DashboardSwitch() {
         <DashboardContent />
       </>
     );
-  // Client Task 89 (2026-11-27): System Admin, Project Leader, RIUH and CRC/CRD get the Progress Reports card
+  // Client Tasks 89/90 (2026-11-27): System Admin, Project Leader, RIUH and CRC/CRD get the Progress Reports and
+  // Milestone Changes cards
   if (PROGRESS_REPORT_ROLE_CODES.includes(user?.role?.code ?? ""))
     return (
       <>
         <ProgressReportsCard />
+        {MILESTONE_CHANGE_ROLE_CODES.includes(user?.role?.code ?? "") && <MilestoneChangesCard />}
         <DashboardContent />
       </>
     );

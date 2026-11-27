@@ -12,12 +12,12 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { NoActualData } from "../components/common/NoActualData";
 import { AppShell } from "../components/layout/AppShell";
 import { useAuth } from "../context/AuthContext";
-import { TASK_EVENTS, useRealtime } from "../hooks/useRealtime";
+import { MILESTONE_CHANGE_EVENTS, TASK_EVENTS, useRealtime } from "../hooks/useRealtime";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LatePill } from "../components/workplan/ActivityGantt";
 import { STATUS_META, activityTaskCompletion, daysLate, nameOf } from "../lib/workplan";
 import { plannedHoursLabel, workingDays } from "../lib/taskHours";
-import { personName } from "../lib/roles";
+import { MILESTONE_CHANGE_ROLE_CODES, personName } from "../lib/roles";
 import { registrationOpen, workAllowed } from "../lib/projectReview";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
@@ -190,6 +190,11 @@ function WorkPlanDetail({
   const roleCode = user?.role?.code ?? "";
   const canEditPlan = canEdit && registrationOpen(project.review_status);
   const canAddTask = canEdit && workAllowed(project.review_status);
+  // Client Task 90 (2026-11-27): after registration a milestone changes only through RIUH confirmation
+  const canRequestChange = canEdit && !registrationOpen(project.review_status);
+  const [pendingChanges, setPendingChanges] = useState<Set<number>>(new Set());
+  const [changeMode, setChangeMode] = useState(false);
+  const [reason, setReason] = useState("");
   const [tab, setTab] = useState<WPTab>("milestones");
   const [milestones, setMilestones] = useState<Milestone[] | null>(null);
   const [delayedOnly, setDelayedOnly] = useState(false);
@@ -198,7 +203,7 @@ function WorkPlanDetail({
   const [teamRows, setTeamRows] = useState<ProjectTeamMember[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
-  useRealtime(TASK_EVENTS, (msg) => {
+  useRealtime([...TASK_EVENTS, ...MILESTONE_CHANGE_EVENTS], (msg) => {
     if (!msg.project || msg.project === project.id) setReloadKey((k) => k + 1);
   });
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -226,10 +231,15 @@ function WorkPlanDetail({
       .getTasks({ project: project.id })
       .then((t) => active && setTasks(t))
       .catch(() => undefined);
+    if (MILESTONE_CHANGE_ROLE_CODES.includes(roleCode))
+      researchApi
+        .getMilestoneChanges({ project: project.id, status: "pending", page_size: 100 })
+        .then((c) => active && setPendingChanges(new Set(c.results.map((x) => x.milestone))))
+        .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [project.id, reloadKey]);
+  }, [project.id, reloadKey, roleCode]);
 
   useEffect(() => {
     if (!delayedOnly) return;
@@ -264,8 +274,10 @@ function WorkPlanDetail({
     .filter((r, i, arr) => r.user === null || arr.findIndex((x) => x.user === r.user) === i)
     .filter((r) => roleCode !== "project_staff" || r.user === user?.pk);
 
-  const openEdit = (m: Milestone | "new") => {
+  const openEdit = (m: Milestone | "new", asChange = false) => {
     setAttempted(false);
+    setChangeMode(asChange);
+    setReason("");
     setForm(
       m === "new"
         ? EMPTY_FORM
@@ -285,6 +297,28 @@ function WorkPlanDetail({
     setAttempted(true);
     if (!form.title.trim() || !form.target_date) {
       notify.error("Activity title and target date are required.");
+      return;
+    }
+    if (changeMode && editing && editing !== "new") {
+      const before = { title: editing.title, start_date: editing.start_date ?? "", target_date: editing.target_date, objective: editing.objective, deliverable: editing.deliverable };
+      const changes = Object.fromEntries(
+        (Object.keys(before) as (keyof typeof before)[])
+          .filter((k) => form[k] !== before[k])
+          .map((k) => [k, k === "start_date" ? form[k] || null : form[k]]),
+      );
+      if (Object.keys(changes).length === 0) return notify.error("Change at least one field.");
+      if (!reason.trim()) return notify.error("Give the reason for the change.");
+      setSaving(true);
+      try {
+        await researchApi.requestMilestoneChange({ milestone: editing.id, reason: reason.trim(), changes });
+        notify.success("Change sent to RIUH. The activity stays as it is until RIUH confirms.");
+        setEditing(null);
+        setReloadKey((k) => k + 1);
+      } catch (err) {
+        notify.error(errorMessage(err, "Could not send the change."));
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     setSaving(true);
@@ -440,6 +474,8 @@ function WorkPlanDetail({
                               canAddTask={canAddTask}
                               taskNote={canEdit && !canAddTask ? "Tasks can be added once the Budget Officer certifies the LIB." : undefined}
                               onEdit={() => openEdit(m)}
+                              pendingChange={pendingChanges.has(m.id)}
+                              onRequestChange={canRequestChange ? () => openEdit(m, true) : undefined}
                               people={people}
                               onTasksChanged={() => setReloadKey((k) => k + 1)}
                             />
@@ -460,8 +496,13 @@ function WorkPlanDetail({
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle style={{ color: "#0d2a5e" }}>{editing === "new" ? "Add Activity" : "Edit Activity"}</DialogTitle>
+            <DialogTitle style={{ color: "#0d2a5e" }}>{editing === "new" ? "Add Activity" : changeMode ? "Request Change" : "Edit Activity"}</DialogTitle>
           </DialogHeader>
+          {changeMode && (
+            <p className="text-xs rounded-lg px-3 py-2" style={{ background: "#fef3c7", color: "#92400e" }}>
+              Registration is closed: this change is sent to RIUH and applied only after RIUH confirms it. CRC/CRD is notified once confirmed.
+            </p>
+          )}
           <div className="grid gap-3">
             <div>
               <label className="label-field">Activity / Milestone Title <span style={{ color: "#dc2626" }}>*</span></label>
@@ -483,7 +524,7 @@ function WorkPlanDetail({
                 />
               </div>
             </div>
-            <div>
+            <div className={changeMode ? "hidden" : undefined}>
               <label className="label-field">Responsible Personnel</label>
               <select className={inputCls} style={inputSt} value={form.responsible} onChange={set("responsible")}>
                 <option value="">Unassigned</option>
@@ -500,13 +541,19 @@ function WorkPlanDetail({
               <label className="label-field">Deliverable</label>
               <input className={inputCls} style={inputSt} value={form.deliverable} onChange={set("deliverable")} placeholder="What is produced when this is done" />
             </div>
+            {changeMode && (
+              <div>
+                <label className="label-field">Reason for the change <span style={{ color: "#dc2626" }}>*</span></label>
+                <textarea rows={3} className={inputCls} style={{ ...inputSt, borderColor: attempted && !reason.trim() ? "#dc2626" : "#e2e8f0" }} value={reason} onChange={(e) => setReason(e.target.value)} />
+              </div>
+            )}
           </div>
           <DialogFooter>
             <button onClick={() => setEditing(null)} className="px-4 py-2 rounded-lg text-sm font-medium" style={{ background: "#f1f5f9", color: "#64748b" }}>
               Cancel
             </button>
             <button onClick={save} disabled={saving} className="px-5 py-2 rounded-lg text-sm font-semibold text-white disabled:opacity-60" style={{ background: "#0d2a5e" }}>
-              {saving ? "Saving…" : "Save Activity"}
+              {saving ? "Saving…" : changeMode ? "Send to RIUH" : "Save Activity"}
             </button>
           </DialogFooter>
         </DialogContent>
@@ -682,6 +729,8 @@ function ActivityRow({
   onEdit,
   people,
   onTasksChanged,
+  pendingChange = false,
+  onRequestChange,
 }: {
   m: Milestone;
   seq: number;
@@ -694,6 +743,8 @@ function ActivityRow({
   onEdit: () => void;
   people: Lead[];
   onTasksChanged: () => void;
+  pendingChange?: boolean;
+  onRequestChange?: () => void;
 }) {
   return (
     <>
@@ -731,10 +782,20 @@ function ActivityRow({
         </td>
         <td className="px-3 py-2.5"><LatePill days={daysLate(m, now)} /></td>
         <td className="px-3 py-2.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-          {canEdit && (
+          {pendingChange ? (
+            <span className="text-[11px] font-semibold rounded-full px-2 py-1" style={{ background: "#fef3c7", color: "#b45309" }} title="Locked until RIUH confirms or returns the change">
+              Pending RIUH confirmation
+            </span>
+          ) : canEdit ? (
             <button onClick={onEdit} className="text-xs px-2 py-1 rounded-lg font-bold" style={{ background: "#f1f5f9", color: "#64748b" }}>
               Edit
             </button>
+          ) : (
+            onRequestChange && (
+              <button onClick={onRequestChange} className="text-xs px-2 py-1 rounded-lg font-bold" style={{ background: "#e0eaf7", color: "#0d2a5e" }}>
+                Request Change
+              </button>
+            )
           )}
         </td>
       </tr>

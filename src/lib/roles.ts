@@ -137,5 +137,8 @@ export const COMPLIANCE_ROLE_CODES = ["system_admin", "vprei", "university_admin
 export const TRANSACTIONS_ROLE_CODES = ["system_admin", "finance_budget", "procurement_officer_lib"];
 // Client Task 89 (2026-11-27): Project Progress Reports page (progress_reports.view)
 export const PROGRESS_REPORT_ROLE_CODES = ["system_admin", "project_leader", "riuh", "crc_chair"];
+// Client Task 90 (2026-11-27): Milestone Changes (milestone_changes.view / .review)
+export const MILESTONE_CHANGE_ROLE_CODES = ["system_admin", "project_leader", "riuh", "crc_chair"];
+export const MILESTONE_CHANGE_REVIEW_ROLE_CODES = ["system_admin", "riuh"];
 export const PROCUREMENT_ANALYTICS_ROLE_CODES = ["system_admin", "procurement_officer_lib", "university_admin"];
 export const PROJECT_PAGE_ROLE_CODES = Object.keys(ROLE_META).filter((code) => code !== "project_staff");

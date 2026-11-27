@@ -247,3 +247,44 @@ export interface Milestone {
   progress_pct: number;
   created_at: string;
 }
+/** Task 90 (rmis-backend research_projects/milestone_changes.py): a Work Plan change waiting for / decided by RIUH. */
+export type MilestoneChangeStatus = "pending" | "confirmed" | "returned";
+export type MilestoneChangeField = "title" | "start_date" | "target_date" | "objective" | "deliverable" | "remarks";
+
+export interface MilestoneChange {
+  id: number;
+  milestone: number;
+  milestone_title: string;
+  project: number;
+  project_code: string;
+  project_title: string;
+  campus: string;
+  college: string;
+  project_leader: string;
+  previous: Partial<Record<MilestoneChangeField, string | null>>;
+  proposed: Partial<Record<MilestoneChangeField, string | null>>;
+  reason: string;
+  status: MilestoneChangeStatus;
+  submitted_by: number;
+  submitted_by_name: string;
+  submitted_at: string;
+  reviewed_by: number | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  review_remarks: string;
+}
+
+export interface MilestoneChangePage {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: MilestoneChange[];
+}
+
+export interface MilestoneChangeParams {
+  status?: MilestoneChangeStatus;
+  project?: number;
+  q?: string;
+  page?: number;
+  page_size?: number;
+}

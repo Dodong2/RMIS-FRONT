@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.27.1618**
+**Latest version: 2026.11.27.1628**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.27.1628
+
+- **Date and time:** 2026-11-27 16:28 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Work Plan milestone changes after registration. On the Work Plan Activities table, once registration is closed, the Project Leader (and System Admin) gets "Request Change": the same form plus a required reason, sent to RIUH ("Send to RIUH"); the activity shows "Pending RIUH confirmation" and can't be changed again until RIUH decides. New Milestone Changes page (sidebar, /milestone-changes) for System Admin, Project Leader, RIUH and CRC/CRD: before → proposed values, reason, who edited, status and which RIUH confirmed or returned it, search, status filter and paging; RIUH and System Admin Confirm (applied to the Work Plan, CRC/CRD e-mailed) or Return with remarks. Dashboard card "Milestone Changes · N waiting for RIUH confirmation" and bell items (RIUH/System Admin: pending; CRC/CRD: confirmed in the last 7 days; Project Leader: returned in the last 7 days). Updates in real time.
+- **Affected modules:** Project Management (Work Plan), Dashboard, Sidebar, Notifications
+- **Notes:** Client Task 90-B, backend 90-A (rmis-backend 7b2a20f, research_projects 0020 + accounts 0040 must be migrated). Responsible Personnel isn't part of a change request.
 
 ### 2026.11.27.1618
 
