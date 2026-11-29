@@ -61,3 +61,18 @@ export function milestoneProgress(milestones: Pick<Milestone, "status" | "progre
   const avg = Math.round(milestones.reduce((s, m) => s + (m.progress_pct ?? 0), 0) / total);
   return { done, total, avg };
 }
+
+type LedProject = { id: number; title: string; project_code: string; lead_detail: Lead | null };
+
+export function projectsByLeader<P extends LedProject>(projects: P[], q: string) {
+  const term = q.trim().toLowerCase();
+  const groups = new Map<number, { leader: Lead; projects: P[] }>();
+  for (const p of projects) {
+    if (!p.lead_detail) continue;
+    if (term && !`${p.title} ${p.project_code}`.toLowerCase().includes(term)) continue;
+    const g = groups.get(p.lead_detail.id) ?? { leader: p.lead_detail, projects: [] };
+    g.projects.push(p);
+    groups.set(p.lead_detail.id, g);
+  }
+  return [...groups.values()].sort((a, b) => nameOf(a.leader).localeCompare(nameOf(b.leader)));
+}

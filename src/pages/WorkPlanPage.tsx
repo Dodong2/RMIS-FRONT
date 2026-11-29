@@ -19,11 +19,11 @@ import { STATUS_META, activityTaskCompletion, daysLate, nameOf } from "../lib/wo
 import { plannedHoursLabel, workingDays } from "../lib/taskHours";
 import { MILESTONE_CHANGE_ROLE_CODES, personName } from "../lib/roles";
 import { registrationOpen, workAllowed } from "../lib/projectReview";
-import { MilestoneChangesPanel } from "./MilestoneChangesPage";
+import { MilestoneManagement } from "../components/workplan/MilestoneManagement";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
 
-type WPTab = "milestones" | "activities" | "deliverables" | "changes";
+type WPTab = "milestones" | "activities" | "deliverables";
 
 const MILESTONE_ROLE_CODES = ["system_admin", "project_leader"];
 
@@ -352,7 +352,6 @@ function WorkPlanDetail({
     { key: "milestones", label: "Milestones & Deliverables" },
     { key: "activities", label: "Activities" },
     { key: "deliverables", label: "Deliverables" },
-    ...(MILESTONE_CHANGE_ROLE_CODES.includes(roleCode) ? [{ key: "changes" as const, label: "Milestone Changes" }] : []),
   ];
 
   return (
@@ -490,7 +489,6 @@ function WorkPlanDetail({
               )}
 
               {tab === "deliverables" && <TeamTaskCompletion rows={completionRows} tasks={tasks} />}
-              {tab === "changes" && <MilestoneChangesPanel projectId={project.id} onDecided={() => setReloadKey((k) => k + 1)} />}
             </>
           )}
         </div>
@@ -837,7 +835,9 @@ function ActivityRow({
 function WorkPlanContent() {
   const { user } = useAuth();
   const canEdit = MILESTONE_ROLE_CODES.includes(user?.role?.code ?? "");
+  const canManage = MILESTONE_CHANGE_ROLE_CODES.includes(user?.role?.code ?? "");
   const [params, setParams] = useSearchParams();
+  const pageTab = canManage && params.get("tab") === "milestones" ? "milestones" : "workplan";
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [now] = useState(() => Date.now());
@@ -878,8 +878,37 @@ function WorkPlanContent() {
     return <WorkPlanDetail project={selected} canEdit={canEdit} now={now} onBack={() => setParams({})} />;
   }
 
+  const pageTabs = canManage && (
+    <div className="flex border-b" style={{ borderColor: "#e2e8f0" }}>
+      {([["workplan", "Work Plan"], ["milestones", "Milestone Management"]] as const).map(([key, label]) => (
+        <button
+          key={key}
+          onClick={() => setParams(key === "milestones" ? { tab: "milestones" } : {})}
+          className="px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-all"
+          style={{ borderBottomColor: pageTab === key ? "#0891b2" : "transparent", color: pageTab === key ? "#0891b2" : "#64748b" }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (pageTab === "milestones") {
+    return (
+      <div className="space-y-5 animate-fade-in">
+        {pageTabs}
+        {projects === null ? (
+          <div className="h-40 rounded-2xl animate-pulse" style={{ background: "white", border: "1px solid #e2e8f0" }} />
+        ) : (
+          <MilestoneManagement projects={projects} initialStatus={params.get("status") ?? ""} onOpen={(id) => setParams({ project: String(id) })} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5 animate-fade-in">
+      {pageTabs}
       <div className="flex items-center justify-between mb-3">
         <p className="font-black text-lg" style={{ color: "#0d2a5e" }}>Project Work Plans</p>
         <p className="text-xs" style={{ color: "#94a3b8" }}>

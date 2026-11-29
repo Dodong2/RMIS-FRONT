@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.29.1225**
+**Latest version: 2026.11.29.2013**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.29.2013
+
+- **Date and time:** 2026-11-29 20:13 (Asia/Manila)
+- **Category:** Improvement
+- **Summary:** Work Plan page has two tabs: **Work Plan** (the project work plans, unchanged) and **Milestone Management**. Milestone Management lists the Project Leaders with a search by project title or NTP; clicking a leader shows their projects, and clicking a project shows its Milestone Changes (Confirm/Return for RIUH and System Admin) with an Open Work Plan button. Without a project selected it shows all milestone changes you can see. The Milestone Changes tab inside a project's Work Plan was removed; the old Milestone Changes link (bell, dashboard card) now opens the Milestone Management tab.
+- **Affected modules:** Work Plan (Milestone Changes)
+- **Notes:** Client Task 92 (client call 2026-11-29). Same roles as before (System Admin, RIUH, CRC/CRD, Project Leader; leaders see only their own projects). RIUH campus + college scope unchanged. Frontend only, no backend change, no migration.
 
 ### 2026.11.29.1225
 

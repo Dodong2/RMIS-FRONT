@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppShell } from "../components/layout/AppShell";
 import { NoActualData } from "../components/common/NoActualData";
 import { Pager, SectionCard, SkeletonRows, TableHead } from "../components/common/proto";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,13 +27,8 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { dateStyle:
 
 export default function MilestoneChangesPage() {
   const [params] = useSearchParams();
-  return (
-    <AppShell title="Milestone Changes">
-      <div className="space-y-5 animate-fade-in">
-        <MilestoneChangesPanel initialStatus={params.get("status") ?? ""} />
-      </div>
-    </AppShell>
-  );
+  const status = params.get("status");
+  return <Navigate replace to={`/work-plan?tab=milestones${status ? `&status=${encodeURIComponent(status)}` : ""}`} />;
 }
 
 export function MilestoneChangesPanel({ projectId, initialStatus = "", onDecided }: { projectId?: number; initialStatus?: string; onDecided?: () => void }) {

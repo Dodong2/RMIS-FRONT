@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityTaskCompletion, ganttQuarters, milestoneProgress } from "./workplan";
+import { activityTaskCompletion, ganttQuarters, milestoneProgress, projectsByLeader } from "./workplan";
 import type { TaskStatus } from "../types/personnel";
 
 const task = (assignee: number, status: TaskStatus, milestone: number | null = 1) => ({ assignee, status, milestone });
@@ -69,5 +69,24 @@ describe("milestoneProgress (Task 65-D, Closure Deliverables)", () => {
 
   it("is null when the project has no milestones", () => {
     expect(milestoneProgress([])).toBeNull();
+  });
+});
+
+describe("projectsByLeader (Milestone Management, client Task 92)", () => {
+  const lead = (id: number, full_name: string) => ({ id, email: `${id}@x.ph`, full_name });
+  const proj = (id: number, title: string, leader: ReturnType<typeof lead> | null) => ({ id, title, project_code: `SIN-${id}`, lead_detail: leader });
+  const ana = lead(1, "Ana Cruz");
+  const ben = lead(2, "Ben Reyes");
+  const list = [proj(10, "Vetiver Study", ben), proj(11, "Indigenous Vegetables", ana), proj(12, "Smart Hydroponics", ana), proj(13, "No Leader", null)];
+
+  it("groups projects under their leader, leaders sorted by name", () => {
+    const g = projectsByLeader(list, "");
+    expect(g.map((x) => x.leader.full_name)).toEqual(["Ana Cruz", "Ben Reyes"]);
+    expect(g[0].projects.map((p) => p.id)).toEqual([11, 12]);
+  });
+
+  it("search matches the project title or NTP and drops leaders with no match", () => {
+    expect(projectsByLeader(list, "hydro").map((x) => [x.leader.id, x.projects.map((p) => p.id)])).toEqual([[1, [12]]]);
+    expect(projectsByLeader(list, "sin-10")[0].projects.map((p) => p.id)).toEqual([10]);
   });
 });
