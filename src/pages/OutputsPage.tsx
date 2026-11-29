@@ -750,6 +750,7 @@ function OutputsContent() {
   const [familyFilter, setFamilyFilter] = useState<OutputFamily | "all">("all");
   const [statusFilter, setStatusFilter] = useState<StatusKey | "all">("all");
   const [projectFilter, setProjectFilter] = useState("all");
+  const [campusFilter, setCampusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [showRegister, setShowRegister] = useState(false);
@@ -801,6 +802,8 @@ function OutputsContent() {
   const nameOf = (id: number | null) => (id === null ? "—" : id === user?.pk ? personName(user) : names.get(id) ?? `User #${id}`);
   const projectById = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const projectLabel = (id: number) => projectById.get(id)?.project_code ?? `Project #${id}`;
+  const campusOf = (id: number) => projectById.get(id)?.campus || "—";
+  const campuses = useMemo(() => [...new Set(projects.map((p) => p.campus).filter(Boolean))].sort(), [projects]);
   const senseName = (id: number | null) => senses.find((s) => s.id === id)?.name ?? "—";
 
   const items = useMemo<Item[]>(() => {
@@ -861,6 +864,7 @@ function OutputsContent() {
       (familyFilter === "all" || o.family === familyFilter) &&
       (statusFilter === "all" || o.status === statusFilter) &&
       (projectFilter === "all" || String(o.project) === projectFilter) &&
+      (campusFilter === "all" || campusOf(o.project) === campusFilter) &&
       (!q || o.title.toLowerCase().includes(q)),
   );
 
@@ -905,7 +909,7 @@ function OutputsContent() {
           </div>
         </div>
         <div className="flex items-center justify-between mt-3 pt-2.5 border-t gap-2" style={{ borderColor: "#f1f5f9" }}>
-          <span className="text-xs font-mono" style={{ color: "#94a3b8" }}>{projectLabel(o.project)} · {o.date}</span>
+          <span className="text-xs font-mono" style={{ color: "#94a3b8" }}>{projectLabel(o.project)} · {campusOf(o.project)} · {o.date}</span>
           {o.pub?.indexing_tier && (
             <span className="text-xs font-bold px-1.5 py-0.5 rounded" style={{ background: INDEXING_COLORS[o.pub.indexing_tier].bg, color: INDEXING_COLORS[o.pub.indexing_tier].text }}>
               {INDEXING_LABELS[o.pub.indexing_tier].split(" ")[0].replace("-indexed", "")}
@@ -992,6 +996,14 @@ function OutputsContent() {
                   <option key={k} value={k}>{m.label}</option>
                 ))}
               </select>
+              {campuses.length > 1 && (
+                <select aria-label="Campus" value={campusFilter} onChange={(e) => setCampusFilter(e.target.value)} className={filterCls} style={filterSt}>
+                  <option value="all">All Campuses</option>
+                  {campuses.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              )}
               <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className={filterCls} style={filterSt}>
                 <option value="all">All Projects</option>
                 {projects.map((p) => (

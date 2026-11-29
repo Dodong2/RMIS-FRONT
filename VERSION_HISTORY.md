@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.29.1219**
+**Latest version: 2026.11.29.1220**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.29.1220
+
+- **Date and time:** 2026-11-29 12:20 (Asia/Manila)
+- **Category:** Improvement
+- **Summary:** Research Outputs: each output card shows its campus (NTP · Campus · date), and a Campus filter (All Campuses) appears when the outputs you can see come from more than one campus, e.g. for University Administration, System Admin and VP for REI. With the backend fix (Task 91-A) the page shows only the outputs in your scope.
+- **Affected modules:** Research Outputs
+- **Notes:** Client Task 91-B. Frontend only.
 
 ### 2026.11.29.1219
 
