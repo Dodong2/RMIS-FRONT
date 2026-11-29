@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.29.1224**
+**Latest version: 2026.11.29.1225**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.29.1225
+
+- **Date and time:** 2026-11-29 12:25 (Asia/Manila)
+- **Category:** Bug fix (backend)
+- **Summary:** Project Progress Reports: Generate Form (PDF) no longer fails with "Could not generate the form." when one row of the form is taller than a page (it happened on the approved R&D Quarterly report of an Active Siniloan project with a long Approved Objective). The row now continues on the next page. Word downloads and forms with shorter rows are unchanged.
+- **Affected modules:** Monitoring & Evaluation (Project Progress Reports, Quarterly Reports), Reports
+- **Notes:** Client Task 91-D, rmis-backend 7680ef1. Same PDF renderer as Appendix E/F, SF-018 and the Quarterly export. No migration.
 
 ### 2026.11.29.1224
 
