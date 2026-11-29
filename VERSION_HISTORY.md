@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.27.1628**
+**Latest version: 2026.11.29.1219**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.29.1219
+
+- **Date and time:** 2026-11-29 12:19 (Asia/Manila)
+- **Category:** Bug fix (backend)
+- **Summary:** Research Outputs now show only the outputs in your level of the hierarchy: Project Leader = own projects, RIUH = its campus and College Unit, CRC/CRD = its campus, University Administration (and System Admin, VP for REI) = every campus. Other campus roles follow the same project scope as their other pages. Changing the project in the request no longer returns another campus's outputs, and outputs can be recorded only on projects in your scope. A creative work without a project is seen only by whoever recorded it.
+- **Affected modules:** Research Outputs
+- **Notes:** Client Task 91-A, rmis-backend 2531f15. No migration.
 
 ### 2026.11.27.1628
 
