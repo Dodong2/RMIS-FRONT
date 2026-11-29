@@ -19,10 +19,11 @@ import { STATUS_META, activityTaskCompletion, daysLate, nameOf } from "../lib/wo
 import { plannedHoursLabel, workingDays } from "../lib/taskHours";
 import { MILESTONE_CHANGE_ROLE_CODES, personName } from "../lib/roles";
 import { registrationOpen, workAllowed } from "../lib/projectReview";
+import { MilestoneChangesPanel } from "./MilestoneChangesPage";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
 
-type WPTab = "milestones" | "activities" | "deliverables";
+type WPTab = "milestones" | "activities" | "deliverables" | "changes";
 
 const MILESTONE_ROLE_CODES = ["system_admin", "project_leader"];
 
@@ -351,6 +352,7 @@ function WorkPlanDetail({
     { key: "milestones", label: "Milestones & Deliverables" },
     { key: "activities", label: "Activities" },
     { key: "deliverables", label: "Deliverables" },
+    ...(MILESTONE_CHANGE_ROLE_CODES.includes(roleCode) ? [{ key: "changes" as const, label: "Milestone Changes" }] : []),
   ];
 
   return (
@@ -488,6 +490,7 @@ function WorkPlanDetail({
               )}
 
               {tab === "deliverables" && <TeamTaskCompletion rows={completionRows} tasks={tasks} />}
+              {tab === "changes" && <MilestoneChangesPanel projectId={project.id} onDecided={() => setReloadKey((k) => k + 1)} />}
             </>
           )}
         </div>

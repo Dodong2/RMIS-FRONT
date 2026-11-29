@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.29.1220**
+**Latest version: 2026.11.29.1224**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.29.1224
+
+- **Date and time:** 2026-11-29 12:24 (Asia/Manila)
+- **Category:** Improvement
+- **Summary:** Milestone Changes moved from the sidebar into the Work Plan: open a project's Work Plan and choose the new Milestone Changes tab (after Deliverables). It lists only that project's change requests, with the same search, status filter, paging and RIUH/System Admin Confirm/Return; a decision refreshes the Work Plan. The sidebar item is gone. The dashboard card and the bell still open the all-projects list (/milestone-changes).
+- **Affected modules:** Project Management (Work Plan), Sidebar
+- **Notes:** Client Task 91-C (client_req1/2.png). Same roles as before: System Admin, Project Leader, RIUH, CRC/CRD.
 
 ### 2026.11.29.1220
 

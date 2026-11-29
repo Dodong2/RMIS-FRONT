@@ -158,24 +158,16 @@ describe("Project Progress Reports in the sidebar (client Task 89, 2026-11-27)",
   });
 });
 
-describe("Milestone Changes in the sidebar (client Task 90, 2026-11-27)", () => {
-  it("shows for System Admin, Project Leader, RIUH and CRC/CRD only", () => {
+describe("Milestone Changes is a Work Plan tab, not a sidebar item (client Task 91-C, 2026-11-29)", () => {
+  it("is gone from the sidebar while Work Plan stays for System Admin, Project Leader, RIUH and CRC/CRD", () => {
     for (const [tier, role] of [
       ["system_admin", "system_admin"],
       ["project_management", "project_leader"],
       ["college_oversight", "riuh"],
       ["campus_coordination", "crc_chair"],
     ] as const) {
-      expect(visibleTargets(tier, role)).toContain("/milestone-changes");
-    }
-    for (const [tier, role] of [
-      ["institution_oversight", "vprei"],
-      ["institution_oversight", "university_admin"],
-      ["finance", "finance_budget"],
-      ["procurement", "procurement_officer_lib"],
-      ["execution", "project_staff"],
-    ] as const) {
       expect(visibleTargets(tier, role)).not.toContain("/milestone-changes");
+      expect(visibleTargets(tier, role)).toContain("/work-plan");
     }
   });
 });
