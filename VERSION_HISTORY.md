@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.30.1139**
+**Latest version: 2026.11.30.1607**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.30.1607
+
+- **Date and time:** 2026-11-30 16:07 (Asia/Manila)
+- **Category:** UI change
+- **Summary:** The **Milestone Changes** card ("N waiting for RIUH confirmation", Open Milestone Changes) is removed from the CRC/CRD Dashboard. System Admin, Project Leader and RIUH still see it.
+- **Affected modules:** Dashboard
+- **Notes:** Client Task 94 (req5.png, 2026-11-30). Frontend only. CRC/CRD still opens the requests from Work Plan > Milestone Management.
 
 ### 2026.11.30.1139
 

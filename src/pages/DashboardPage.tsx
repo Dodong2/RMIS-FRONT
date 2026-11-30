@@ -1109,7 +1109,7 @@ function DashboardSwitch() {
     return (
       <>
         <ProgressReportsCard />
-        {MILESTONE_CHANGE_ROLE_CODES.includes(user?.role?.code ?? "") && <MilestoneChangesCard />}
+        {MILESTONE_CHANGE_ROLE_CODES.includes(user?.role?.code ?? "") && user?.role?.code !== "crc_chair" && <MilestoneChangesCard />}
         <DashboardContent />
       </>
     );
