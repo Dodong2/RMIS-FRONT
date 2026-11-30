@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.29.2013**
+**Latest version: 2026.11.30.1053**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.30.1053
+
+- **Date and time:** 2026-11-30 10:53 (Asia/Manila)
+- **Category:** Bug fix
+- **Summary:** RIUH now sees the projects of Project Leaders from its own campus and College Unit, even when the project was registered under another College Unit. Example: a Siniloan CAS RIUH now sees a Siniloan CAS leader's project registered under CBAA, with its Work Plan change requests (Milestone Management), Supporting document history (Open review) and the rest of its project records.
+- **Affected modules:** Project scope for RIUH (Project Management, Work Plan / Milestone Management, Documents, Personnel & Tasks, Progress Reports, Research Outputs, Budget pages)
+- **Notes:** Client Task 93-A (client feedback 2026-11-30). Backend only (rmis-backend 8918af7); the College Unit compared is the Project Leader's, not the project's. Campus rule, CRC/CRD, Finance and Procurement scope unchanged. No migration.
 
 ### 2026.11.29.2013
 
