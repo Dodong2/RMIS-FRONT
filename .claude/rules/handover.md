@@ -158,7 +158,7 @@ automatically — most pages needed zero code changes for this pass.
   check added ahead of upload to match the backend's cap and avoid a wasted
   round trip. Test document + storage object + test account all cleaned up
   after.
-- Module 8 (Research Output and IP Tracking): **2026-11-29 (Tasks 91-A/B): the backend now scopes outputs by `visible_projects` (PL own, RIUH campus+College, CRC/CRD campus, university-wide roles all); cards show NTP · Campus · date, Campus filter when more than one campus is visible — see "Last thing done"; the open-to-all notes below are history.** OutputsPage built against the
+- Module 8 (Research Output and IP Tracking): **2026-11-30 (Task 93-B): Register Output has an optional Supporting Document (PDF/Word/Excel, 25MB, one per output, every family) uploaded to Documents as "Other" then linked; the output's Supporting Records tab shows the file with View — see "Last thing done".** **2026-11-29 (Tasks 91-A/B): the backend now scopes outputs by `visible_projects` (PL own, RIUH campus+College, CRC/CRD campus, university-wide roles all); cards show NTP · Campus · date, Campus filter when more than one campus is visible — see "Last thing done"; the open-to-all notes below are history.** OutputsPage built against the
   outputs app — project selector + a pill tab switcher across Publications,
   IP Records, Creative Works, and SENSE-Ranked Publishers (a global lookup
   table, not project-scoped — its tab works without a project selected).
@@ -680,15 +680,14 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-11-30, client Task 93-A, on `main`, NOT pushed, no migration, backend change + version only here. Memory note: `task-93-2026-11-30`. Task 92 (fe `fcf0a45`, handover `f79d5e2`) was pushed before this.
-- Client: RIUH 439 (Siniloan CAS) did not see the Work Plan change request of SIN-2025-001 (leader Des Lechuga = CAS, project registered as CBAA), nor its supporting documents. Client rule: RIUH sees its campus + College Unit, and the college is the Project Leader's.
-- rmis-backend `8918af7`: `scoped_projects`/`visible_documents`/milestone change RIUH e-mail compare the leader's `college_unit`. Full backend suite 856/856 OK.
-- `52bab1e` v2026.11.30.1053: `src/version.ts` + `VERSION_HISTORY.md` only. No frontend code or type change (no API shape change).
-- "Supporting documents" (client req4) = Open review → Supporting document history (`ProjectReviewWorkflow.tsx`), already shown to RIUH for projects in scope; no output attachment built.
-- Data: RIUH 439 projects 2 → 8. Test guide 16Z-BY added (16Z-BJ, 16Z-BX revised). Browser not tested.
+2026-11-30, client Tasks 93-A and 93-B, on `main`, NOT pushed. Memory note: `task-93-2026-11-30`. Task 92 (fe `fcf0a45`, handover `f79d5e2`) was pushed before this.
+- 93-A (backend `8918af7`, here `52bab1e` v2026.11.30.1053 version only): RIUH scope compares the Project Leader's College Unit, so RIUH 439 (Siniloan CAS) now sees SIN-2025-001 (registered CBAA, leader CAS) incl. its Milestone Management request and Open review → Supporting document history. RIUH 439: 2 → 8 projects. No API shape change.
+- 93-B `d08923c` v2026.11.30.1139 (backend `4b2131a`, outputs 0004 NOT migrated): `RegisterOutputModal.tsx` "Supporting Document (optional)" for every family (`DOCUMENT_ACCEPT`, 25MB check, `documentApi.uploadDocument` type "other", then the create call with `supporting_document`; a failed upload stops the save; a retry reuses the uploaded file for the same project+file); `OutputsPage.tsx` Supporting Records tab shows the file name + View (`openDocument(documentUrl)`), else "No supporting document attached."; `supporting_document`/`supporting_document_name` on 4 types in `src/types/outputs.ts`, payloads in `outputsApi.ts`.
+- First reading of client req4 was wrong (Open review); Carl corrected it to Register Output → 93-B.
+- Tests: tsc -b, eslint, vitest 198/198, build OK. Backend full suite 860/860 OK. Browser not tested. Test guide 16Z-BY, 16Z-BZ.
 
 ## Next thing to do in this repo
-1. Carl: push fe `52bab1e` + this handover with be `8918af7`, redeploy (Netlify should show 2026.11.30.1053). No migration.
-2. Client confirms "leader's College Unit"; browser-test 16Z-BY as RIUH 439 (Milestone Management: Des Lechuga 3 projects, SIN-2025-001 request; Open review → Supporting document history → View) plus 16Z-BT..BX.
-3. Open: supporting documents inside Milestone Management? (possible 93-B, frontend only). Known: "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; bell items have no read state; Documents "Pending Review" badge question; only one RIUH account (439).
+1. Carl: migrate outputs 0004 first, then push fe `52bab1e d08923c` + this handover with be `8918af7 4b2131a`, deploy both (Netlify should show 2026.11.30.1139).
+2. Client confirms "leader's College Unit"; browser-test 16Z-BY and 16Z-BZ plus 16Z-BT..BX.
+3. Open: attaching a file to an existing output (no edit UI); "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; bell items have no read state; Documents "Pending Review" badge question; only one RIUH account (439).
 4. Every task goes through `dss/CLAUDE.md`, bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
