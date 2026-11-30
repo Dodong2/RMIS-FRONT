@@ -1,5 +1,6 @@
-import { Check, Microscope, Palette, Plus, Search, Sprout, Tag, Target, TrendingUp } from "lucide-react";
+import { Check, Eye, Microscope, Palette, Plus, Search, Sprout, Tag, Target, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { documentUrl, openDocument } from "../lib/documentApi";
 import { outputsApi } from "../lib/outputsApi";
 import { personnelApi } from "../lib/personnelApi";
 import { researchApi } from "../lib/researchApi";
@@ -354,7 +355,27 @@ function OutputDetailModal({
               {pub ? ` · ${nameOf(pub.recorded_by)}` : ip ? ` · ${nameOf(ip.recorded_by)}` : outcome ? ` · ${nameOf(outcome.recorded_by)}` : ""}
             </span>
           </div>
-          <p className="text-xs mt-2" style={{ color: "#94a3b8" }}>Supporting files for this project live in Document and Records Management.</p>
+          {(() => {
+            const record = pub ?? ip ?? exp ?? outcome;
+            return record?.supporting_document ? (
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wide" style={{ color: "#94a3b8" }}>Supporting Document</p>
+                  <p className="truncate text-xs font-semibold" style={{ color: "#334155" }}>{record.supporting_document_name}</p>
+                </div>
+                <button
+                  onClick={() => openDocument(() => documentUrl(record.supporting_document!))}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold hover:bg-cyan-50"
+                  style={{ color: "#0891b2" }}
+                  aria-label={`View supporting document ${record.supporting_document_name ?? ""}`}
+                >
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" /> View
+                </button>
+              </div>
+            ) : (
+              <p className="text-xs mt-2" style={{ color: "#94a3b8" }}>No supporting document attached. Other files for this project live in Document and Records Management.</p>
+            );
+          })()}
         </div>
       )}
     </ProtoModal>

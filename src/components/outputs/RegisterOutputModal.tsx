@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DOCUMENT_ACCEPT, documentApi } from "../../lib/documentApi";
 import { outputsApi } from "../../lib/outputsApi";
 import { researchApi } from "../../lib/researchApi";
 import { errorMessage } from "../../lib/errorMessage";
@@ -11,6 +12,7 @@ import type { Project, Study } from "../../types/research";
 import { Field, ProtoModal } from "../common/proto";
 
 const today = () => new Date().toLocaleDateString("en-CA");
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -45,6 +47,8 @@ export function RegisterOutputModal({
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [uploaded, setUploaded] = useState<{ project: string; file: File; id: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -79,7 +83,25 @@ export function RegisterOutputModal({
       notify.error("Fill in the required fields.");
       return;
     }
+    if (file && file.size > MAX_UPLOAD_BYTES) {
+      notify.error("File exceeds the 25MB limit.");
+      return;
+    }
     setSaving(true);
+    let supporting_document: number | null = null;
+    if (file) {
+      if (uploaded && uploaded.project === project && uploaded.file === file) supporting_document = uploaded.id;
+      else
+        try {
+          const doc = await documentApi.uploadDocument({ project: Number(project), document_type: "other", file });
+          setUploaded({ project, file, id: doc.id });
+          supporting_document = doc.id;
+        } catch (err) {
+          notify.error(errorMessage(err, "Could not upload the supporting document."));
+          setSaving(false);
+          return;
+        }
+    }
     try {
       const pid = Number(project);
       if (family === "publication")
@@ -100,6 +122,7 @@ export function RegisterOutputModal({
           publisher_name: v("publisher_name") || undefined,
           doi_or_isbn: v("doi_or_isbn") || undefined,
           published_on: v("published_on"),
+          supporting_document,
         });
       if (family === "ip")
         await outputsApi.createIPRecord({
@@ -115,6 +138,7 @@ export function RegisterOutputModal({
           adoption_moa_reference: v("adoption_moa_reference") || undefined,
           registration_number: v("registration_number") || undefined,
           registered_on: v("registered_on") || undefined,
+          supporting_document,
         });
       if (family === "technology" || family === "partnership")
         await outputsApi.createExpectedOutput({
@@ -123,6 +147,7 @@ export function RegisterOutputModal({
           description: v("description").trim(),
           target_count: Number(v("target_count")),
           manual_actual_count: Number(v("manual_actual_count") || 0),
+          supporting_document,
         });
       if (family === "outcome_impact")
         await outputsApi.createOutcome({
@@ -131,6 +156,7 @@ export function RegisterOutputModal({
           description: v("description").trim(),
           observed_on: v("observed_on") || null,
           evidence: v("evidence") || undefined,
+          supporting_document,
         });
       notify.success(`${FAMILY_META[family].label.replace(/s$/, "")} registered.`);
       onSaved();
@@ -344,6 +370,24 @@ export function RegisterOutputModal({
           </Field>
         </>
       )}
+
+      <Field label="Supporting Document (optional)">
+        <input
+          type="file"
+          accept={DOCUMENT_ACCEPT}
+          disabled={saving}
+          onChange={(e) => {
+            const picked = e.target.files?.[0] ?? null;
+            if (picked && picked.size > MAX_UPLOAD_BYTES) notify.error("File exceeds the 25MB limit.");
+            setFile(picked);
+          }}
+          className="block w-full text-xs"
+          style={{ color: "#334155" }}
+        />
+        <p className="text-xs mt-1" style={{ color: "#94a3b8" }}>
+          PDF, Word or Excel, up to 25MB. Saved in this project's Document and Records Management (type "Other") and attached to this output.
+        </p>
+      </Field>
     </ProtoModal>
   );
 }

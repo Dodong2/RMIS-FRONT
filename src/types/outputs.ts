@@ -34,6 +34,8 @@ export interface PublicationRecord {
   estimated_incentive: number | null;
   recorded_by: number;
   created_at: string;
+  supporting_document: number | null;
+  supporting_document_name: string | null;
 }
 
 export type IPType = "patent" | "utility_model" | "industrial_design" | "trademark";
@@ -58,6 +60,8 @@ export interface IPRecord {
   incentive_eligible: boolean;
   recorded_by: number;
   created_at: string;
+  supporting_document: number | null;
+  supporting_document_name: string | null;
 }
 
 export interface CreativeWorkRecord {
@@ -91,6 +95,8 @@ export interface ExpectedOutput {
   manual_actual_count: number;
   actual_count: number;
   created_at: string;
+  supporting_document: number | null;
+  supporting_document_name: string | null;
 }
 
 export interface ExpectedVsActual {
@@ -110,4 +116,6 @@ export interface ProjectOutcome {
   evidence: string;
   recorded_by: number;
   created_at: string;
+  supporting_document: number | null;
+  supporting_document_name: string | null;
 }

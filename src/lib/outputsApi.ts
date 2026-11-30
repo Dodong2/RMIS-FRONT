@@ -30,6 +30,7 @@ export const outputsApi = {
     description: string;
     observed_on?: string | null;
     evidence?: string;
+    supporting_document?: number | null;
   }): Promise<ProjectOutcome> => {
     const { data } = await apiClient.post("/api/outputs/outcomes/", payload);
     return data;
@@ -44,6 +45,7 @@ export const outputsApi = {
     description: string;
     target_count: number;
     manual_actual_count?: number;
+    supporting_document?: number | null;
   }): Promise<ExpectedOutput> => {
     const { data } = await apiClient.post("/api/outputs/expected-outputs/", payload);
     return data;
@@ -88,6 +90,7 @@ export const outputsApi = {
     publisher_name?: string;
     doi_or_isbn?: string;
     published_on: string;
+    supporting_document?: number | null;
   }): Promise<PublicationRecord> => {
     const { data } = await apiClient.post("/api/outputs/publications/", payload);
     return data;
@@ -110,6 +113,7 @@ export const outputsApi = {
     adoption_moa_reference?: string;
     registration_number?: string;
     registered_on?: string;
+    supporting_document?: number | null;
   }): Promise<IPRecord> => {
     const { data } = await apiClient.post("/api/outputs/ip-records/", payload);
     return data;

@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.30.1053**
+**Latest version: 2026.11.30.1139**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.11.30.1139
+
+- **Date and time:** 2026-11-30 11:39 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Register Output now has an optional **Supporting Document** (PDF, Word or Excel, up to 25MB, one per output) for every family: Publications, Intellectual Property, Technologies, Partnerships and Outcomes & Impacts. The file is saved in the project's Document and Records Management (type "Other") and shown with a **View** button in the output's **Supporting Records** tab to everyone who can see that output (incl. RIUH of the leader's campus and College Unit).
+- **Affected modules:** Research Outputs
+- **Notes:** Client Task 93-B (client feedback 2026-11-30). rmis-backend 4b2131a, migration outputs 0004 must be applied before the backend is deployed. Existing outputs have no file; there is no edit to attach one later. Creative Works unchanged.
 
 ### 2026.11.30.1053
 
