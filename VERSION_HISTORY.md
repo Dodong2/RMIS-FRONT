@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.11.30.1607**
+**Latest version: 2026.12.01.2026**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2026
+
+- **Date and time:** 2026-12-01 20:26 (Asia/Manila)
+- **Category:** Performance fix (backend)
+- **Summary:** The notification bell and the Risk dashboard load much faster. The bell read each project's risk data one query at a time (about 11 queries per project); it now reads all projects together. For System Admin it went from about 15-18 s to about 1 s, the bell was the main cause of the "took too long to shut down and was killed" warnings in the server log.
+- **Affected modules:** Risk Indicators (bell alerts, Risk dashboard)
+- **Notes:** Task 1A (2026-12-01), rmis-backend f89395b. Backend only; no migration, no API change. Alerts, risk levels, scores and who sees what are unchanged (checked against the live data for 14 users and 18 projects).
 
 ### 2026.11.30.1607
 
