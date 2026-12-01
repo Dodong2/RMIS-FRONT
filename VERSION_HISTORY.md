@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2106**
+**Latest version: 2026.12.01.2151**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2151
+
+- **Date and time:** 2026-12-01 21:51 (Asia/Manila)
+- **Category:** Performance fix (frontend)
+- **Summary:** Project Management now loads the monitoring status (the Physical Progress and Financial Utilization bars) only for the five project cards on screen, not for every project at once. Opening the page sends at most 5 status requests instead of one per project (18), and each of those costs the server about 2 seconds.
+- **Affected modules:** Project Management (Research Projects cards)
+- **Notes:** Task 2A (2026-12-01). Frontend only, no backend or API change. Moving to another card page or changing a filter loads the new cards' bars then; cards already seen stay cached. The bar values are unchanged.
 
 ### 2026.12.01.2106
 

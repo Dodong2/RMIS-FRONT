@@ -80,10 +80,6 @@ function ProjectsContent() {
     );
   };
   const assignments = useQuery(assignmentsQuery({ active: true })).data ?? [];
-  const statusResults = useQueries({ queries: projects.map((p) => monitoringStatusQuery(p.id)) });
-  const statuses = Object.fromEntries(
-    projects.map((p, i) => [p.id, statusResults[i]?.isError ? null : statusResults[i]?.data]),
-  );
   const [filterStatus, setFilterStatus] = useState<SummaryGroup | "all">("all");
   const [filterType, setFilterType] = useState<FundingType | "all">("all");
   const [filterSdg, setFilterSdg] = useState("all");
@@ -115,6 +111,11 @@ function ProjectsContent() {
   const cardKey = [filterStatus, filterType, filterSdg, search].join("|");
   const [cardPage, setCardPage] = useState({ key: cardKey, n: 1 });
   const cards = pageOf(visible, cardPage.key === cardKey ? cardPage.n : 1, REVIEW_PAGE_SIZE);
+  // Task 2A (2026-12-01): status (30 queries, ~2 s each on the server) only for the cards on screen, not every project
+  const statusResults = useQueries({ queries: cards.rows.map((p) => monitoringStatusQuery(p.id)) });
+  const statuses = Object.fromEntries(
+    cards.rows.map((p, i) => [p.id, statusResults[i]?.isError ? null : statusResults[i]?.data]),
+  );
 
   return (
     <div className="space-y-5 animate-fade-in">
