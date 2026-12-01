@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2151**
+**Latest version: 2026.12.01.2201**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2201
+
+- **Date and time:** 2026-12-01 22:01 (Asia/Manila)
+- **Category:** Performance fix (backend)
+- **Summary:** The project monitoring status (used by Project Management cards, Monitoring, Dashboard and Project detail) is computed once per request instead of twice. Each status request runs 18 database queries instead of 30, about 1.2 s instead of 2.1 s on local data.
+- **Affected modules:** Monitoring & Evaluation (project status), Project Management, Dashboard, Project detail
+- **Notes:** Task 2B (2026-12-01), rmis-backend commit listed in the task report. No API, value or permission change; the response for all 18 live projects was byte-identical before and after. No migration.
 
 ### 2026.12.01.2151
 
