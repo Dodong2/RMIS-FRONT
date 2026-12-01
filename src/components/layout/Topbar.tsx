@@ -1,16 +1,14 @@
 import { Bell, Menu } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { procurementRequestsQuery, realignmentsQuery, useBudgets, useProjects } from "../../lib/queries";
+import { BELL_STALE_MS, procurementRequestsQuery, realignmentsQuery, riskAlertsQuery, useBudgets, useProjects } from "../../lib/queries";
 import { MILESTONE_CHANGE_EVENTS, PROCUREMENT_EVENTS, useRealtime } from "../../hooks/useRealtime";
 import { researchApi } from "../../lib/researchApi";
 import { MILESTONE_CHANGE_REVIEW_ROLE_CODES, initialsFrom, personName, resolveTier, roleLabel, roleScopeLine } from "../../lib/roles";
 import { protoRoleStyle } from "../../lib/protoRole";
-import { riskApi } from "../../lib/riskApi";
 import { libToDo } from "../../lib/libWorkflow";
 import type { User } from "../../types/auth";
-import type { RiskAlertInbox } from "../../types/risk";
 
 const BUDGET_REVIEWER_ROLE_CODES = ["system_admin", "finance_budget"];
 const LIB_ENDORSER_ROLE_CODES = ["system_admin", "crc_chair"];
@@ -34,23 +32,23 @@ function scopeSubtitle(user: User | null): string {
 export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
-  const [inbox, setInbox] = useState<RiskAlertInbox | null>(null);
   const roleStyle = protoRoleStyle(user?.role);
-  const alerts = inbox?.alerts ?? [];
-
   const userId = user?.pk;
+  const alertsQ = useQuery({ ...riskAlertsQuery(userId ?? 0), enabled: !!userId });
+  const inbox = alertsQ.data ?? null;
+  const alerts = inbox?.alerts ?? [];
 
   // Budget Officer (+ system_admin for testing): LIBs to certify and realignments to approve.
   const isBudgetReviewer = BUDGET_REVIEWER_ROLE_CODES.includes(user?.role?.code ?? "");
   const isLibEndorser = LIB_ENDORSER_ROLE_CODES.includes(user?.role?.code ?? "");
   const isLeader = user?.role?.code === "project_leader";
   const watchesLibs = isBudgetReviewer || isLibEndorser || isLeader;
-  const budgetsQ = useBudgets(undefined, { enabled: watchesLibs });
-  const projectsQ = useProjects({ enabled: watchesLibs });
-  const realignmentsQ = useQuery({ ...realignmentsQuery(), enabled: isBudgetReviewer });
+  const budgetsQ = useBudgets(undefined, { enabled: watchesLibs, staleTime: BELL_STALE_MS });
+  const projectsQ = useProjects({ enabled: watchesLibs, staleTime: BELL_STALE_MS });
+  const realignmentsQ = useQuery({ ...realignmentsQuery(), enabled: isBudgetReviewer, staleTime: BELL_STALE_MS });
   const isProcurementLeader = PROCUREMENT_LEADER_ROLE_CODES.includes(user?.role?.code ?? "");
   const isProcurementOffice = PROCUREMENT_OFFICE_ROLE_CODES.includes(user?.role?.code ?? "");
-  const procurementQ = useQuery({ ...procurementRequestsQuery(), enabled: isProcurementLeader || isProcurementOffice });
+  const procurementQ = useQuery({ ...procurementRequestsQuery(), enabled: isProcurementLeader || isProcurementOffice, staleTime: BELL_STALE_MS });
   const queryClient = useQueryClient();
   useRealtime(PROCUREMENT_EVENTS, () => queryClient.invalidateQueries({ queryKey: procurementRequestsQuery().queryKey }));
   // Client Task 90 (2026-11-27): RIUH/System Admin see pending changes, CRC/CRD the ones RIUH confirmed and the Project
@@ -62,6 +60,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
     queryKey: ["milestone-changes", { status: changeStatus, page_size: 50 }],
     queryFn: () => researchApi.getMilestoneChanges({ status: changeStatus ?? undefined, page_size: 50 }),
     enabled: changeStatus !== null,
+    staleTime: BELL_STALE_MS,
   });
   useRealtime(MILESTONE_CHANGE_EVENTS, () => queryClient.invalidateQueries({ queryKey: ["milestone-changes"] }));
   const budgetItems: { key: string; text: string; sub: string; link: string; area: string }[] = [];
@@ -137,18 +136,6 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
     }
   }
   const total = alerts.length + budgetItems.length;
-
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    riskApi
-      .getAlerts()
-      .then((data) => active && setInbox(data))
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [userId]);
 
   return (
     <header

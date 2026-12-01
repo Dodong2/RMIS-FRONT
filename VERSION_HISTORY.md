@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2026**
+**Latest version: 2026.12.01.2037**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2037
+
+- **Date and time:** 2026-12-01 20:37 (Asia/Manila)
+- **Category:** Performance fix (frontend)
+- **Summary:** The notification bell no longer reloads its data on every page change. It reuses data fetched in the last 60 seconds (risk alerts, LIB/budget items, realignments, procurement, milestone changes), so moving between pages sends fewer requests to the server. Real-time updates still refresh the bell at once.
+- **Affected modules:** Topbar notification bell (all roles)
+- **Notes:** Task 1B (2026-12-01), follows Task 1A. Frontend only. Risk alerts have no real-time event, so they can be up to 60 seconds old. Pages that load their own data still load it as before.
 
 ### 2026.12.01.2026
 

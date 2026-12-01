@@ -6,6 +6,7 @@ import { financialApi } from "./financialApi";
 import { monitoringApi } from "./monitoringApi";
 import { personnelApi } from "./personnelApi";
 import { researchApi } from "./researchApi";
+import { riskApi } from "./riskApi";
 
 export const queryKeys = {
   projects: ["projects"] as const,
@@ -45,6 +46,14 @@ type TaskParams = Parameters<typeof personnelApi.getTasks>[0];
 // is the fallback when the socket is down (sleep, network change): on returning to the tab and every minute while the
 // tab is visible (TanStack skips intervals in background tabs).
 export const STATUS_SYNC = { refetchOnWindowFocus: true, refetchInterval: 60_000 } as const;
+
+// Task 1B (2026-12-01): every page mounts its own AppShell, so the Topbar (bell) remounts on each navigation. Its
+// queries reuse data younger than this instead of refetching; real-time invalidation still refetches at once.
+export const BELL_STALE_MS = 60_000;
+
+/** Risk + overdue milestone alerts for the bell; per user, no real-time event, so up to BELL_STALE_MS old. */
+export const riskAlertsQuery = (user: number) =>
+  queryOptions({ queryKey: ["risk-alerts", user], queryFn: riskApi.getAlerts, staleTime: BELL_STALE_MS });
 
 export const projectsQuery = queryOptions({ queryKey: queryKeys.projects, queryFn: researchApi.getProjects, ...STATUS_SYNC });
 
@@ -115,7 +124,7 @@ export const taskUpdatesQuery = (task: number) =>
 export const workloadQuery = (project?: number) =>
   queryOptions({ queryKey: queryKeys.workload(project), queryFn: () => personnelApi.getWorkload(project ? { project } : {}) });
 
-type Gate = { enabled?: boolean };
+type Gate = { enabled?: boolean; staleTime?: number };
 
 export const useProjects = (gate: Gate = {}) => useQuery({ ...projectsQuery, ...gate });
 
