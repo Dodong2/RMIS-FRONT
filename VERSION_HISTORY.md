@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2054**
+**Latest version: 2026.12.01.2106**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2106
+
+- **Date and time:** 2026-12-01 21:06 (Asia/Manila)
+- **Category:** Performance fix (backend)
+- **Summary:** The Tasks list loads in 2 database queries instead of about 4 per task (41 for 11 tasks), so it no longer takes about 3 seconds. The tasks, hours, % completed, assignees and deliverables shown are the same.
+- **Affected modules:** Tasks / Personnel & Tasks (all roles that see the task list)
+- **Notes:** Task 1D (2026-12-01), rmis-backend fb254aa, no migration, no API change. Verified against live data for 20 users (same responses). Milestone %, the Monthly Accomplishment Report and reminders still compute each task as before.
 
 ### 2026.12.01.2054
 
