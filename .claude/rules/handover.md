@@ -330,7 +330,7 @@ automatically — most pages needed zero code changes for this pass.
   identically. All throwaway criteria/AHP run/recommendation run/project
   deleted afterward via Django shell (no DELETE endpoint exists on any of
   these). Not yet browser-tested by the client.
-- Module 13 (Risk Indicators): RisksPage built against the risk_indicators
+- Module 13 (Risk Indicators): **2026-12-01 (Task 1B): the Topbar bell reads `risk/alerts/` through `riskAlertsQuery(user)` with a 60 s cache (`BELL_STALE_MS`), like its other five queries; backend 1A made the endpoint ~1 s — see "Last thing done".** RisksPage built against the risk_indicators
   app — a pure read-only reporting module, no models/writes at all (both
   endpoints are computed on read, same no-Celery/cron live-compute
   convention as Module 9's escalation status, reusing several of its
@@ -680,13 +680,14 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-11-30, client Task 94 (req5.png), on `main`, NOT pushed. Memory note: `task-94-2026-11-30`. Tasks 93-A/93-B (fe `52bab1e d08923c`, handover `300843a`) and backend `8918af7 4b2131a` were pushed before this, and outputs 0004 is migrated.
-- Task 94 `f135f3d` v2026.11.30.1607 (frontend only, no backend, no migration): the client asked to remove the "Milestone Changes · N waiting for RIUH confirmation" card from the CRC/CRD Dashboard. `DashboardPage.tsx` now renders `MilestoneChangesCard` only for `MILESTONE_CHANGE_ROLE_CODES` minus `crc_chair`. `MILESTONE_CHANGE_ROLE_CODES` is unchanged on purpose because the Work Plan Milestone Management tab and the `/milestone-changes` route also read it. The bell and the CRC/CRD e-mail are unchanged.
-- Tests: tsc -b, eslint, vitest 198/198 OK. No test covers the card. Browser not tested. Test guide 16Z-CA (16Z-BS and 16Z-BX notes revised).
+2026-12-01, performance batch Tasks 1A-1D (Dokploy "took too long to shut down and was killed"), on `main`, NOT pushed. Memory note: `daphne-killed-request-2026-11-18`. Task 94 (`f135f3d`) and its handover were pushed before this.
+- Cause found: every page mounts its own AppShell, so the Topbar remounted on each navigation and refetched the bell: risk alerts (plain `useEffect`, no cache, 15-18 s for System Admin) plus budgets, projects, realignments, procurement and milestone changes (staleTime 0). Backend side: N+1 in the bell and the task list, and a new Supabase connection per request.
+- 1B `aae06a3` (v2026.12.01.2037, frontend only): `src/lib/queries.ts` `BELL_STALE_MS` (60 s) + `riskAlertsQuery(user)`; `Topbar.tsx` uses `useQuery` for risk alerts and `staleTime: BELL_STALE_MS` on all six bell queries (Topbar only; `projectsQuery`, `budgetsQuery`, `STATUS_SYNC` unchanged). Real-time `invalidateQueries` still refetches at once; `queryClient.clear()` on login/logout and the user id in the key keep users apart. Risk alerts can be up to 60 s old (no real-time event). Test `queries.test.ts` "bell cache".
+- Version-only commits for backend tasks: `74b6098` (2026.12.01.2026, 1A bell/risk dashboard bulk, be f89395b), `35bb397` (2026.12.01.2054, 1C DB pool, be 892da16), `fedbea5` (2026.12.01.2106, 1D task list bulk, be fb254aa). No API change in any of them.
+- Tests: tsc -b, eslint, vitest 200/200, npm run build OK. Browser not tested. Test guide 16Z-CB..CE.
 
 ## Next thing to do in this repo
-1. Carl: push fe `f135f3d` + this handover, deploy the frontend (Netlify should show 2026.11.30.1607).
-2. Browser-test 16Z-CA (CRC/CRD: no card; System Admin/Project Leader/RIUH: card + link work), plus pending 16Z-BT..BZ.
-3. Client confirms "leader's College Unit" (Task 93-A assumed it).
-4. Open: attaching a file to an existing output (no edit UI); "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; bell items have no read state; Documents "Pending Review" badge question; only one RIUH account (439).
-5. Every task goes through `dss/CLAUDE.md`, bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
+1. Carl: push be `f89395b 892da16 fb254aa` first, then fe `74b6098 aae06a3 35bb397 fedbea5` + this handover; deploy both (Netlify should show 2026.12.01.2106).
+2. Browser-test 16Z-CC (DevTools Network: `/api/risk/alerts/` once per minute across page changes; real-time bell still immediate; account switch) and 16Z-CB/CD/CE, plus pending 16Z-BT..CA.
+3. Open: bell items have no read state; "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
+4. Every task goes through `dss/CLAUDE.md`, bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
