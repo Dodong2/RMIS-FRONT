@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2037**
+**Latest version: 2026.12.01.2054**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.01.2054
+
+- **Date and time:** 2026-12-01 20:54 (Asia/Manila)
+- **Category:** Performance fix (backend)
+- **Summary:** The server now keeps a few database connections open and reuses them instead of opening a new one for every request. Each request saves about 0.4 seconds (0.52 s to 0.11 s to connect and run a query), and many requests at once finish about twice as fast.
+- **Affected modules:** All pages (every request to the server)
+- **Notes:** Task 1C (2026-12-01), rmis-backend 892da16, no migration, no API change. Needs psycopg-pool 3.3.3 (added to requirements.txt). Up to 6 connections per server process. Setting DB_POOL=0 on the server turns it off.
 
 ### 2026.12.01.2037
 
