@@ -24,6 +24,7 @@ import { Field, Pill, ProtoModal, SkeletonRows } from "../components/common/prot
 import { NoActualData } from "../components/common/NoActualData";
 import { MoneyInput } from "../components/common/MoneyInput";
 import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
+import { fullRankingSummary } from "../lib/dssRankingSummary";
 import { useFundingTypes } from "../lib/fundingTypes";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
@@ -1199,7 +1200,16 @@ function DecisionSupportContent() {
             </div>
 
             <div className="p-5 flex-1 overflow-y-auto">
-              <div className="mb-4">
+              <div className="mb-4 flex flex-wrap justify-end gap-2">
+                {activeTab === "results" && activeRec && scores.length > 0 && (
+                  <AnalyticsExportButton
+                    title="Decision Support — Full Ranking Summary"
+                    scope={exportScope}
+                    label="Full Ranking Summary"
+                    formats={["xlsx", "pdf", "docx"]}
+                    sections={() => fullRankingSummary(scores, runCriteria, runWeights, projectsById, (t) => GRADE_META[scoreToGrade(t)].label)}
+                  />
+                )}
                 <AnalyticsExportButton title={exportTitle} scope={exportScope} sections={exportSections} />
               </div>
               {activeTab !== "indicators" && modelRecRuns.length > 0 && (

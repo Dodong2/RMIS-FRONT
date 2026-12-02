@@ -14,11 +14,13 @@ export function AnalyticsExportButton({
   scope,
   sections,
   formats = ["pdf", "docx"],
+  label = "Export",
 }: {
   title: string;
   scope: string;
   sections: () => ExportSection[];
   formats?: AnalyticsExportFormat[];
+  label?: string;
 }) {
   const { user } = useAuth();
   const [busy, setBusy] = useState<AnalyticsExportFormat | null>(null);
@@ -41,7 +43,7 @@ export function AnalyticsExportButton({
       <div className="flex items-center gap-1 rounded-xl border p-1" style={{ borderColor: "#e2e8f0", background: "white" }}>
         <span className="flex items-center gap-1 px-2 text-xs font-bold" style={{ color: "#64748b" }}>
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          Export
+          {label}
         </span>
         {formats.map((format) => (
           <button

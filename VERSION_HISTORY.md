@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1652**
+**Latest version: 2026.12.02.1657**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1657
+
+- **Date and time:** 2026-12-02 16:57 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Decision Support > Rankings & Scores: new Full Ranking Summary export (Excel, PDF, Word) for the selected scoring run. It lists every ranked project of the run (not only the cards on screen) with Rank, Project Name, Campus, College, Project Leader, DSS Score and Grade, plus a table of every Performance Indicator Score.
+- **Affected modules:** Decision Support (Rankings & Scores)
+- **Notes:** Client Task 99. Uses rmis-backend a36cf2b (Excel). No migration. Scores, ranks and grades are the run's saved results, not recalculated.
 
 ### 2026.12.02.1652
 
