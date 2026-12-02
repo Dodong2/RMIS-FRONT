@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1922**
+**Latest version: 2026.12.02.1926**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1926
+
+- **Date and time:** 2026-12-02 19:26 (Asia/Manila)
+- **Category:** Improvement (export)
+- **Summary:** DSS Full Ranking Summary splits the indicator scores into tables of 10 indicators (part 1 of N), so a model with more than 18 indicators exports instead of failing the 20-column limit.
+- **Affected modules:** Decision Support > Rankings & Scores export (Excel/PDF/Word)
+- **Notes:** Frontend only. 10 indicators or fewer: one table, same as before. Backend limit unchanged.
 
 ### 2026.12.02.1922
 

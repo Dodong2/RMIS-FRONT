@@ -37,14 +37,23 @@ export function fullRankingSummary(
         ];
       }),
     },
-    {
-      heading: `Performance Indicator Scores (0-100, weight in brackets) (${count})`,
-      head: ["Rank", "NTP", ...criteria.map((c) => `${c.name} (${((weights[String(c.id)] ?? 0) * 100).toFixed(1)}%)`)],
+    ...indicatorParts(criteria).map((part, i, parts) => ({
+      heading: `Performance Indicator Scores (0-100, weight in brackets)${parts.length > 1 ? ` (part ${i + 1} of ${parts.length})` : ""} (${count})`,
+      head: ["Rank", "NTP", ...part.map((c) => `${c.name} (${((weights[String(c.id)] ?? 0) * 100).toFixed(1)}%)`)],
       body: ranked.map((s) => [
         s.rank,
         projectsById.get(s.project)?.project_code ?? `#${s.project}`,
-        ...criteria.map((c) => to100(s.normalized_scores[String(c.id)] ?? 0)),
+        ...part.map((c) => to100(s.normalized_scores[String(c.id)] ?? 0)),
       ]),
-    },
+    })),
   ];
+}
+
+// Task 105: at most 10 indicators per table (12 columns), under the export's 20-column limit and readable in a PDF
+const INDICATORS_PER_TABLE = 10;
+
+function indicatorParts(criteria: DecisionCriterion[]): DecisionCriterion[][] {
+  const parts: DecisionCriterion[][] = [];
+  for (let i = 0; i < criteria.length; i += INDICATORS_PER_TABLE) parts.push(criteria.slice(i, i + INDICATORS_PER_TABLE));
+  return parts.length ? parts : [[]];
 }

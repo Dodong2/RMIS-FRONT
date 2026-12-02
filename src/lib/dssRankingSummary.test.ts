@@ -32,6 +32,21 @@ describe("DSS Full Ranking Summary (client Task 99)", () => {
     expect(indicators.body).toEqual([[1, "NTP-1", 37, 50], [2, "NTP-2", 20, 40]]);
   });
 
+  it("splits the indicator scores into tables of 10 indicators, each with Rank and NTP (Task 105)", () => {
+    const many = Array.from({ length: 23 }, (_, i) => criterion(i + 1, `I${i + 1}`));
+    const sections = fullRankingSummary([score(1, 1, 0.5, { "23": 0.9 })], many, {}, new Map([[1, project(1)]]), grade);
+    expect(sections.map((s) => [s.heading.split(" (0-100")[0], s.head.length])).toEqual([
+      ["Full Ranking Summary (1 ranked project)", 7],
+      ["Performance Indicator Scores", 12],
+      ["Performance Indicator Scores", 12],
+      ["Performance Indicator Scores", 5],
+    ]);
+    expect(sections[3].heading).toContain("(part 3 of 3)");
+    expect(sections[3].head.slice(0, 3)).toEqual(["Rank", "NTP", "I21 (0.0%)"]);
+    expect(sections[3].body).toEqual([[1, "NTP-1", 0, 0, 90]]);
+    expect(sections.every((s) => s.head.length <= 20)).toBe(true);
+  });
+
   it("keeps a ranked project the user's project list does not have, with its scores", () => {
     const [ranking, indicators] = fullRankingSummary([score(9, 1, 0.5, { "1": 0.5 })], criteria, weights, new Map(), grade);
     expect(ranking.body).toEqual([[1, "Project #9", "—", "—", "—", "50/100", "Critical"]]);
