@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1901**
+**Latest version: 2026.12.02.1914**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1914
+
+- **Date and time:** 2026-12-02 19:14 (Asia/Manila)
+- **Category:** Feature (UI)
+- **Summary:** Notification bell remembers what you have seen: the red dot shows only for new alerts, new ones get a New tag and the header shows 'N new · total'.
+- **Affected modules:** Topbar notification bell (every role)
+- **Notes:** Frontend only, saved per user in this browser (localStorage rmis.bell.seen.<id>); another device starts with everything new. An alert is new again when its risk level, LIB/procurement status or pending count changes. List content unchanged.
 
 ### 2026.12.02.1901
 

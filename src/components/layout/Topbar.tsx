@@ -8,6 +8,7 @@ import { researchApi } from "../../lib/researchApi";
 import { MILESTONE_CHANGE_REVIEW_ROLE_CODES, initialsFrom, personName, resolveTier, roleLabel, roleScopeLine } from "../../lib/roles";
 import { protoRoleStyle } from "../../lib/protoRole";
 import { libToDo } from "../../lib/libWorkflow";
+import { alertKey, loadSeen, saveSeen, unseenKeys } from "../../lib/bellSeen";
 import type { User } from "../../types/auth";
 
 const BUDGET_REVIEWER_ROLE_CODES = ["system_admin", "finance_budget"];
@@ -70,13 +71,13 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
     const label = `${p?.project_code ?? `Project #${b.project}`} LIB v${b.version_number}${p ? ` · ${p.title}` : ""}`;
     // Client 2026-10-21 LIB workflow: the same to-do as the Budget page's project list; a Draft isn't a bell item.
     const sub = b.status === "draft" ? null : libToDo(b, { isOwnLeader: isLeader && p?.lead === userId, canEndorse: isLibEndorser, canCertify: isBudgetReviewer });
-    if (sub) budgetItems.push({ key: `lib${b.id}`, text: label, sub, link: `/budget?project=${b.project}`, area: "Budget" });
+    if (sub) budgetItems.push({ key: `lib${b.id}:${b.status}`, text: label, sub, link: `/budget?project=${b.project}`, area: "Budget" });
   }
   if (isBudgetReviewer) {
     const pending = (realignmentsQ.data ?? []).filter((r) => r.status === "pending_approval" || r.status === "pending_bor").length;
     if (pending > 0) {
       budgetItems.push({
-        key: "realign",
+        key: `realign:${pending}`,
         text: `${pending} realignment request${pending !== 1 ? "s" : ""} submitted`,
         sub: "Waiting for approval",
         link: "/budget?view=realignments",
@@ -90,7 +91,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
       const no = `PR-${String(r.id).padStart(4, "0")}`;
       if (r.status === "under_review" && r.received_by_name) {
         budgetItems.push({
-          key: `pr${r.id}`,
+          key: `pr${r.id}:${r.status}`,
           text: `Your procurement request ${no} was received by ${r.received_by_name}${r.received_by_role ? ` (${r.received_by_role})` : ""}`,
           sub: "Under Review",
           link: `/procurement?request=${r.id}`,
@@ -98,7 +99,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
         });
       } else if (r.status === "returned_for_revision") {
         budgetItems.push({
-          key: `pr${r.id}`,
+          key: `pr${r.id}:${r.status}`,
           text: `Your procurement request ${no} was returned for revision${r.remarks ? `: ${r.remarks}` : ""}`,
           sub: "Revise and resubmit",
           link: `/procurement?request=${r.id}`,
@@ -111,7 +112,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
     const submitted = procurement.filter((r) => r.status === "requested").length;
     if (submitted > 0) {
       budgetItems.push({
-        key: "pr-submitted",
+        key: `pr-submitted:${submitted}`,
         text: `${submitted} new procurement request${submitted !== 1 ? "s" : ""} submitted`,
         sub: "Waiting to be received",
         link: "/procurement?view=pending",
@@ -121,7 +122,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
   }
   if (changeStatus === "pending" && (changesQ.data?.count ?? 0) > 0) {
     const n = changesQ.data!.count;
-    budgetItems.push({ key: "ms-pending", text: `${n} milestone change${n !== 1 ? "s" : ""} submitted`, sub: "Waiting for RIUH confirmation", link: "/milestone-changes?status=pending", area: "Work Plan" });
+    budgetItems.push({ key: `ms-pending:${n}`, text: `${n} milestone change${n !== 1 ? "s" : ""} submitted`, sub: "Waiting for RIUH confirmation", link: "/milestone-changes?status=pending", area: "Work Plan" });
   } else if (changeStatus === "confirmed" || changeStatus === "returned") {
     const weekAgo = mountedAt - 7 * 24 * 3600 * 1000;
     for (const c of changesQ.data?.results ?? []) {
@@ -136,6 +137,20 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
     }
   }
   const total = alerts.length + budgetItems.length;
+  const [savedSeen, setSavedSeen] = useState<{ user: number; keys: Set<string> } | null>(null);
+  const [openNew, setOpenNew] = useState<Set<string>>(() => new Set());
+  const seen = savedSeen && savedSeen.user === userId ? savedSeen.keys : userId ? loadSeen(userId) : new Set<string>();
+  const allKeys = [...budgetItems.map((n) => n.key), ...alerts.map(alertKey)];
+  const unseen = unseenKeys(allKeys, seen);
+  const toggleBell = () => {
+    if (!notifOpen && userId) {
+      setOpenNew(unseen);
+      saveSeen(userId, allKeys);
+      setSavedSeen({ user: userId, keys: new Set(allKeys) });
+    }
+    setNotifOpen(!notifOpen);
+  };
+  const newTag = <span className="ml-1 px-1.5 py-px rounded text-[10px] font-bold text-white align-middle" style={{ background: "#ef4444" }}>New</span>;
 
   return (
     <header
@@ -164,13 +179,13 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
       <div className="flex items-center gap-2">
         <div className="relative">
           <button
-            onClick={() => setNotifOpen(!notifOpen)}
+            onClick={toggleBell}
             className="relative p-2 rounded-xl transition-colors hover:bg-slate-100"
             style={{ color: "#64748b" }}
-            aria-label="Notifications"
+            aria-label={unseen.size > 0 ? `Notifications, ${unseen.size} new` : "Notifications"}
           >
             <Bell size={20} aria-hidden="true" />
-            {total > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full" style={{ background: "#ef4444" }} />}
+            {unseen.size > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full" style={{ background: "#ef4444" }} />}
           </button>
           {notifOpen && (
             <div
@@ -189,8 +204,8 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
                     </p>
                   )}
                 </div>
-                <span className="text-xs px-2 py-0.5 rounded-full text-white font-semibold" style={{ background: total ? "#ef4444" : "#94a3b8" }}>
-                  {total}
+                <span className="text-xs px-2 py-0.5 rounded-full text-white font-semibold" style={{ background: openNew.size ? "#ef4444" : "#94a3b8" }}>
+                  {openNew.size > 0 ? `${openNew.size} new · ${total}` : total}
                 </span>
               </div>
               {budgetItems.length > 0 && (
@@ -206,7 +221,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
                     >
                       <div className="w-2 h-2 rounded-full mt-1.5 shrink-0 bg-red-400" />
                       <div>
-                        <p className="text-xs leading-relaxed" style={{ color: "#334155" }}>{n.text}</p>
+                        <p className="text-xs leading-relaxed" style={{ color: "#334155" }}>{n.text}{openNew.has(n.key) && newTag}</p>
                         <p className="text-xs mt-0.5" style={{ color: "#94a3b8" }}>{n.area} · {n.sub}</p>
                       </div>
                     </li>
@@ -230,7 +245,7 @@ export function Topbar({ user, isLoading, title, onOpenSidebar }: TopbarProps) {
                     >
                       <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.type === "danger" ? "bg-red-400" : "bg-amber-400"}`} />
                       <div>
-                        <p className="text-xs leading-relaxed" style={{ color: "#334155" }}>{n.text}</p>
+                        <p className="text-xs leading-relaxed" style={{ color: "#334155" }}>{n.text}{openNew.has(alertKey(n)) && newTag}</p>
                         <p className="text-xs mt-0.5 capitalize" style={{ color: "#94a3b8" }}>
                           {n.kind === "milestone" ? "Work plan · overdue milestone" : `${n.risk_level} risk · score ${n.risk_score}`}
                         </p>
