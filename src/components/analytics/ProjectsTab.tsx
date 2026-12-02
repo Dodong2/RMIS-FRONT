@@ -1,6 +1,7 @@
 import type { PerformanceDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
-import { STATUS_LABELS } from "./format";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
+import { pctText, STATUS_LABELS } from "./format";
 import { ChartCard, EmptyChart, KpiBox } from "./ProtoCharts";
 
 function PctBar({ pct, color }: { pct: number | null; color: string }) {
@@ -15,13 +16,27 @@ function PctBar({ pct, color }: { pct: number | null; color: string }) {
   );
 }
 
-export function ProjectsTab({ data }: { data: PerformanceDashboard | null }) {
+export function ProjectsTab({ data, exportScope }: { data: PerformanceDashboard | null; exportScope: string }) {
   if (!data) return <SkeletonRows />;
   const rows = data.projects;
   const byStatus = (status: string) => rows.filter((r) => r.status === status).length;
 
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Projects"],
+      body: [["Active Projects", byStatus("active")], ["Completed", byStatus("completed")], ["Archived", byStatus("archived")], ["Total Projects", rows.length]],
+    },
+    {
+      heading: "Project Performance Matrix",
+      head: ["NTP", "Title", "Status", "Physical %", "Financial %", "Milestones"],
+      body: rows.map((p) => [p.project_code, p.title, STATUS_LABELS[p.status] ?? p.status, pctText(p.physical_pct), pctText(p.financial_pct), `${p.milestones_done}/${p.milestones_total} done`]),
+    },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Projects" scope={exportScope} sections={exportSections} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiBox label="Active Projects" value={String(byStatus("active"))} color="#059669" />
         <KpiBox label="Completed" value={String(byStatus("completed"))} color="#0d2a5e" />

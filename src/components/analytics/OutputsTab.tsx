@@ -1,6 +1,7 @@
 import type { OutputDashboard, PerformanceDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
-import { STATUS_LABELS } from "./format";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
+import { countRows, STATUS_LABELS } from "./format";
 import { ChartCard, CountBars, DonutChart, EmptyChart, HBar, KpiBox, MiniBar } from "./ProtoCharts";
 
 const PUBLICATION_TYPE_LABELS: Record<string, string> = {
@@ -21,7 +22,7 @@ const IP_STATUS_LABELS: Record<string, string> = {
 const STATUS_COLORS: Record<string, string> = { active: "#059669", completed: "#0d2a5e", archived: "#94a3b8" };
 const humanize = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-export function OutputsTab({ data, outputDash }: { data: PerformanceDashboard | null; outputDash: OutputDashboard | null }) {
+export function OutputsTab({ data, outputDash, exportScope }: { data: PerformanceDashboard | null; outputDash: OutputDashboard | null; exportScope: string }) {
   if (!data) return <SkeletonRows />;
   const rows = data.projects;
   const withOutputs = rows.filter((r) => r.outputs > 0);
@@ -42,8 +43,42 @@ export function OutputsTab({ data, outputDash }: { data: PerformanceDashboard | 
     }, {}),
   ).sort((a, b) => b.value - a.value);
 
+  const statusShare = (status: string) => Math.round((withOutputs.filter((r) => r.status === status).length / withOutputs.length) * 100);
+
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Value", "Note"],
+      body: [
+        ["Total Outputs", totalOutputs, "Recorded project outputs"],
+        ["Projects with Outputs", withOutputs.length, `of ${rows.length} scoped projects`],
+        ["Tech Transfers", techTransfers, "IP adopted by community"],
+        ["Milestones Done", milestonesDone, "Completed milestones"],
+      ],
+    },
+    { heading: "Research Outputs by Project", head: ["NTP", "Title", "Outputs"], body: byProject.map((r) => [r.project_code, r.title, r.outputs]) },
+    {
+      heading: "Output Activity Summary",
+      head: ["Activity Type", "Records"],
+      body: [["Recorded Outputs", totalOutputs], ["Tech Transfers", techTransfers], ["Completed Milestones", milestonesDone]],
+    },
+    {
+      heading: "Output-Producing Project Status",
+      head: ["Status", "% of Projects with Outputs"],
+      body: withOutputs.length ? Object.keys(STATUS_LABELS).map((status) => [STATUS_LABELS[status], `${statusShare(status)}%`]) : [],
+    },
+    { heading: "Outputs by College", head: ["College", "Outputs"], body: byCollege.map((c) => [c.label, c.value]) },
+    {
+      heading: "Publications by Type",
+      head: ["Type", "Publications"],
+      body: countRows(outputDash?.publications_by_type ?? {}, (k) => PUBLICATION_TYPE_LABELS[k] ?? humanize(k)),
+    },
+    { heading: "IP Records by Status", head: ["Status", "IP Records"], body: countRows(outputDash?.ip_records_by_status ?? {}, (k) => IP_STATUS_LABELS[k] ?? humanize(k)) },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Outputs" scope={exportScope} sections={exportSections} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiBox label="Total Outputs" value={String(totalOutputs)} sub="Recorded project outputs" color="#0d2a5e" />
         <KpiBox label="Projects with Outputs" value={String(withOutputs.length)} sub={`of ${rows.length} scoped projects`} color="#0891b2" />
@@ -86,7 +121,7 @@ export function OutputsTab({ data, outputDash }: { data: PerformanceDashboard | 
                 <MiniBar
                   key={status}
                   label={STATUS_LABELS[status]}
-                  pct={Math.round((withOutputs.filter((r) => r.status === status).length / withOutputs.length) * 100)}
+                  pct={statusShare(status)}
                   color={STATUS_COLORS[status]}
                 />
               ))}

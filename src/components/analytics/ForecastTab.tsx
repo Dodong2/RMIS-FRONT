@@ -1,5 +1,6 @@
 import type { ForecastingDashboard, PerformanceDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { monthLabel, peso } from "./format";
 import { ChartCard, EmptyChart, HBar, KpiBox, MiniBar } from "./ProtoCharts";
 import { useFundingTypes } from "../../lib/fundingTypes";
@@ -16,7 +17,7 @@ const riskBand = (util: number) =>
 
 const num = (v: number | string | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
-export function ForecastTab({ data, forecast }: { data: PerformanceDashboard | null; forecast: ForecastingDashboard | null }) {
+export function ForecastTab({ data, forecast, exportScope }: { data: PerformanceDashboard | null; forecast: ForecastingDashboard | null; exportScope: string }) {
   const fundingTypes = useFundingTypes();
   if (!data || !forecast) return <SkeletonRows />;
 
@@ -49,8 +50,66 @@ export function ForecastTab({ data, forecast }: { data: PerformanceDashboard | n
   const year = new Date().getFullYear();
   const metric = (v: number | null, suffix = "") => (v === null ? "—" : `${v.toLocaleString("en-PH", { maximumFractionDigits: 1 })}${suffix}`);
 
+  const savedEstimate = (r: (typeof rows)[number]) => {
+    const run = runs.get(r.project);
+    const projected = num(run?.projected_total_at_horizon);
+    return run && projected !== null ? projected - Number(run.actual_to_date) : null;
+  };
+  const diagnostics = [
+    ["MAE", metric(num(forecast.accuracy.avg_mae))],
+    ["RMSE", metric(num(forecast.accuracy.avg_rmse))],
+    ["MAPE", metric(num(forecast.accuracy.avg_mape), "%")],
+    ["ARIMA (p,d,q)", ARIMA_ORDER],
+    ["Forecast horizon", `${HORIZON_MONTHS} months`],
+    ["Projects forecasted", `${forecast.projects_forecasted} of ${forecast.projects_in_scope}`],
+    ["Backtest", "Last 3 months held out (9+ months of history)"],
+  ];
+
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Value", "Note"],
+      body: [
+        [`${HORIZON_MONTHS}-Month Estimate`, peso(estimate), "Saved ARIMA forecasts"],
+        ["Approved Budget", peso(approved), "Certified LIBs in scope"],
+        ["Remaining Budget", peso(approved - actual), "After posted disbursements"],
+        ["Ledger Utilization", `${ledgerUtil}%`, `${peso(actual)} actual`],
+      ],
+    },
+    {
+      heading: "Budget Projection (Actual vs. Estimated)",
+      head: ["Month", "Actual", "Estimated"],
+      body: hasChart ? months.map((m) => [monthLabel(m), peso(actualByMonth.get(m) ?? 0), peso(forecastByMonth.get(m) ?? 0)]) : [],
+    },
+    {
+      heading: "Project-Level Budget Forecast",
+      head: ["NTP", "Title", "Remaining Budget", `Saved ${HORIZON_MONTHS}-Month Estimate`, "Utilized"],
+      body: rows.map((r) => {
+        const saved = savedEstimate(r);
+        return [r.project_code, r.title, peso(r.approved - r.actual), saved === null ? "₱0 (no saved forecast)" : peso(saved), `${Math.round(r.financial_pct ?? 0)}%`];
+      }),
+    },
+    {
+      heading: "Budget Risk Assessment",
+      head: ["NTP", "Title", "Utilized", "Risk", "Reason"],
+      body: risks.map(({ row, util }) => [row.project_code, row.title, `${util}%`, `${riskBand(util).label} Risk`, riskBand(util).reason]),
+    },
+    { heading: "Budget by Funding Type", head: ["Funding Type", "Approved Budget"], body: byFunding.map(([type, value]) => [fundingTypes.label(type), peso(value)]) },
+    { heading: "ARIMA Forecasting Diagnostics", head: ["Item", "Value"], body: diagnostics },
+    {
+      heading: "Budget Overrun Detection",
+      head: ["NTP", "Title", "Forecast", "Approved Budget", "Projected Overrun"],
+      body: overruns.map((p) => {
+        const projected = num(p.projected_total_at_horizon) ?? 0;
+        const limit = Number(p.approved_budget_total);
+        return [p.project_code, p.title, peso(projected), peso(limit), `+${peso(projected - limit)}`];
+      }),
+    },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Budget Forecast" scope={exportScope} sections={exportSections} />
       <div className="rounded-2xl p-5" style={{ background: "linear-gradient(135deg, #0d2a5e 0%, #1a3f7a 100%)" }}>
         <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(168,196,232,0.6)" }}>Budget Forecasting Module</p>
         <p className="text-white font-black text-lg">Projected Budget Utilization — FY {year}–{year + 1}</p>
@@ -110,9 +169,7 @@ export function ForecastTab({ data, forecast }: { data: PerformanceDashboard | n
           ) : (
             <div className="space-y-3 max-h-[440px] overflow-y-auto pr-1">
               {rows.map((r) => {
-                const run = runs.get(r.project);
-                const projected = num(run?.projected_total_at_horizon);
-                const saved = run && projected !== null ? projected - Number(run.actual_to_date) : null;
+                const saved = savedEstimate(r);
                 const util = Math.round(r.financial_pct ?? 0);
                 return (
                   <div key={r.project} className="p-3 rounded-xl" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}>

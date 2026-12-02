@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PortfolioDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { SDG_COLORS } from "../../lib/projectOptions";
 import { countAxis } from "./format";
 import { ChartCard, EmptyChart, HBar } from "./ProtoCharts";
@@ -26,7 +27,7 @@ function Meta({ left, right }: { left: string; right: string }) {
   );
 }
 
-export function PortfolioTab({ data }: { data: PortfolioDashboard | null }) {
+export function PortfolioTab({ data, exportScope }: { data: PortfolioDashboard | null; exportScope: string }) {
   const [page, setPage] = useState(0);
   const { tip, handlers } = useTip<SegmentTip>();
   if (!data) return <SkeletonRows />;
@@ -51,8 +52,25 @@ export function PortfolioTab({ data }: { data: PortfolioDashboard | null }) {
   const current = Math.min(page, pages - 1);
   const pageColleges = colleges.slice(current * COLLEGES_PER_PAGE, (current + 1) * COLLEGES_PER_PAGE);
 
+  const exportSections = () => [
+    { heading: "Projects by SDG Alignment", head: ["SDG", "Projects"], body: sdgs.map((s) => [`SDG ${s.num}`, s.count]) },
+    {
+      heading: "Projects by College",
+      head: ["College", "Title", "Campus", ...legend.map(([, label]) => label), "Total", "% of Scoped Projects"],
+      body: colleges.map((c) => [
+        c.code,
+        c.title,
+        c.campus || "No campus",
+        ...segmentsOf(c.by_status).slice(0, legend.length).map((seg) => seg.count),
+        c.total,
+        `${total ? ((c.total / total) * 100).toFixed(1) : "0"}%`,
+      ]),
+    },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Portfolio" scope={exportScope} sections={exportSections} />
       <ChartCard title="Projects by SDG Alignment">
         <Meta left="See which Sustainable Development Goals current projects address." right={`${sdgs.length} SDGs · ${sdgAllocations} project allocations`} />
         {sdgs.length === 0 ? (

@@ -2,6 +2,7 @@ import { ClipboardList, FileText, Medal, Mic, Settings, Sprout, Trophy } from "l
 import { useState, type ReactNode } from "react";
 import type { OutputDashboard, PerformanceDashboard, PerformanceScore } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { monthLabel, peso } from "./format";
 import { ChartCard, DonutChart, EmptyChart, HBar, KpiBox, MiniBar, TrendBar } from "./ProtoCharts";
 
@@ -59,11 +60,15 @@ export function OverviewTab({
   statusSegments,
   outputDash,
   complianceSnapshot,
+  complianceRows,
+  exportScope,
 }: {
   data: PerformanceDashboard | null;
   statusSegments: { label: string; value: number; color: string }[];
   outputDash: OutputDashboard | null;
   complianceSnapshot: ReactNode;
+  complianceRows: (string | number)[][] | null;
+  exportScope: string;
 }) {
   const [page, setPage] = useState(0);
   if (!data) return <SkeletonRows />;
@@ -88,10 +93,63 @@ export function OverviewTab({
   const byFunding = data.budget_by_funding_type;
   const maxFunding = Math.max(0, ...byFunding.map((f) => f.total));
 
+  const outputSummary = [
+    { icon: <FileText className={ICON} aria-hidden="true" />, label: "Research Outputs", val: rows.reduce((a, r) => a + r.outputs, 0), sub: "Recorded project outputs", color: "#0d2a5e" },
+    { icon: <Mic className={ICON} aria-hidden="true" />, label: "Completed Projects", val: rows.filter((r) => r.status === "completed").length, sub: "Completed projects", color: "#0891b2" },
+    { icon: <Sprout className={ICON} aria-hidden="true" />, label: "Tech Transfers", val: outputDash?.ip_records_by_status.adopted ?? 0, sub: "IP adopted by community", color: "#059669" },
+    { icon: <Trophy className={ICON} aria-hidden="true" />, label: "Active Projects", val: rows.filter((r) => r.status === "active").length, sub: "Currently ongoing", color: "#f59e0b" },
+    { icon: <ClipboardList className={ICON} aria-hidden="true" />, label: "Milestones Done", val: rows.reduce((a, r) => a + r.milestones_done, 0), sub: "Completed milestones", color: "#64748b" },
+    { icon: <Settings className={ICON} aria-hidden="true" />, label: "Team Members", val: rows.reduce((a, r) => a + r.team_members, 0), sub: "Project team assignments", color: "#d97706" },
+  ];
+
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Value", "Note"],
+      body: [
+        ["Total Projects", rows.length, "Unique projects in selected scope"],
+        ["Total Budget", peso(totalBudget), "Across selected projects"],
+        ["Avg. Progress", `${avgProgress}%`, "Physical completion"],
+        ["Budget Utilization", `${utilization}%`, `${peso(totalDisbursed)} disbursed`],
+      ],
+    },
+    { heading: "Projects by Status", head: ["Status", "Projects"], body: rows.length ? statusSegments.map((s) => [s.label, s.value]) : [] },
+    {
+      heading: "Project Progress Overview",
+      head: ["NTP", "Title", "Physical %", "Financial %"],
+      body: rows.map((p) => [p.project_code, p.title, `${Math.round(p.physical_pct ?? 0)}%`, `${Math.round(p.financial_pct ?? 0)}%`]),
+    },
+    {
+      heading: "Monthly Disbursement (Latest 12 Months)",
+      head: ["Month", "Total", "Transactions"],
+      body: monthCount > 0 ? [...months.map((m) => [monthLabel(m.month), peso(m.total), m.count]), ["Period total", peso(monthTotal), monthCount]] : [],
+    },
+    { heading: "Budget Allocation by Funding Type", head: ["Funding Type", "Total"], body: byFunding.map((f) => [f.label, peso(f.total)]) },
+    { heading: "Research Output Summary", head: ["Item", "Count", "Note"], body: outputSummary.map((o) => [o.label, o.val, o.sub]) },
+    ...(complianceRows ? [{ heading: "Compliance Snapshot", head: ["Item", "Count", "Note"], body: complianceRows }] : []),
+    {
+      heading: "College Performance Ranking",
+      head: ["Rank", "College", "Campus", "Projects", "Avg. Progress", "Utilization", "Score"],
+      body: data.college_ranking.map((c, i) => [i + 1, c.title, c.campus || "No campus", c.projects, `${c.avg_progress}%`, `${c.utilization}%`, c.score]),
+    },
+    {
+      heading: "Campus Performance Ranking",
+      head: ["Rank", "Campus", "Projects", "Outputs", "Progress", "Utilization", "Completed", "Score"],
+      body: data.campus_ranking.map((c, i) => [i + 1, c.campus, c.projects, c.outputs, `${c.avg_progress}%`, `${c.utilization}%`, c.completed, c.score]),
+    },
+    {
+      heading: "Project Leader Performance Ranking",
+      head: ["Rank", "Project Leader", "Position / Office", "Projects", "Outputs", "Avg. Progress", "Utilization", "Score"],
+      body: data.leader_ranking.map((l, i) => [i + 1, l.leader, [l.position, l.office].filter(Boolean).join(" · "), l.projects, l.outputs, `${l.avg_progress}%`, `${l.utilization}%`, l.score]),
+    },
+    { heading: "Ranking Score Formula", head: ["Formula"], body: [[formula]] },
+  ];
+
   const pageBtn = (disabled: boolean) => ({ background: disabled ? "#f1f5f9" : "#0d2a5e", color: disabled ? "#94a3b8" : "white" });
 
   return (
     <>
+      <AnalyticsExportButton title="Analytics — Overview" scope={exportScope} sections={exportSections} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiBox label="Total Projects" value={String(rows.length)} sub="Unique projects in selected scope" color="#0d2a5e" />
         <KpiBox label="Total Budget" value={peso(totalBudget)} sub="Across selected projects" color="#0891b2" />
@@ -163,14 +221,7 @@ export function OverviewTab({
 
         <ChartCard title="Research Output Summary" className="order-1">
           <div className="grid grid-cols-2 gap-3">
-            {[
-              { icon: <FileText className={ICON} aria-hidden="true" />, label: "Research Outputs", val: rows.reduce((a, r) => a + r.outputs, 0), sub: "Recorded project outputs", color: "#0d2a5e" },
-              { icon: <Mic className={ICON} aria-hidden="true" />, label: "Completed Projects", val: rows.filter((r) => r.status === "completed").length, sub: "Completed projects", color: "#0891b2" },
-              { icon: <Sprout className={ICON} aria-hidden="true" />, label: "Tech Transfers", val: outputDash?.ip_records_by_status.adopted ?? 0, sub: "IP adopted by community", color: "#059669" },
-              { icon: <Trophy className={ICON} aria-hidden="true" />, label: "Active Projects", val: rows.filter((r) => r.status === "active").length, sub: "Currently ongoing", color: "#f59e0b" },
-              { icon: <ClipboardList className={ICON} aria-hidden="true" />, label: "Milestones Done", val: rows.reduce((a, r) => a + r.milestones_done, 0), sub: "Completed milestones", color: "#64748b" },
-              { icon: <Settings className={ICON} aria-hidden="true" />, label: "Team Members", val: rows.reduce((a, r) => a + r.team_members, 0), sub: "Project team assignments", color: "#d97706" },
-            ].map((item) => (
+            {outputSummary.map((item) => (
               <div key={item.label} className="p-3 rounded-xl text-center" style={{ background: "#f8fafc" }}>
                 <div className="text-2xl mb-1">{item.icon}</div>
                 <p className="text-2xl font-black" style={{ color: item.color }}>{item.val}</p>

@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1148**
+**Latest version: 2026.12.02.1205**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1205
+
+- **Date and time:** 2026-12-02 12:05 (Asia/Manila)
+- **Category:** New feature (frontend)
+- **Summary:** Every Analytics tab (Overview, Portfolio, Projects, Budget, Outputs, Budget Forecast, Decision Support, Compliance, RDE Thrust, Planning Targets) has an Export bar with PDF and Word for System Admin, VP for REI, University Administration, CRC/CRD and RIUH. The file holds the tab's figures as tables, with the Campus/College filter as its scope. Other roles do not see the bar.
+- **Affected modules:** Analytics
+- **Notes:** Task 95-B (2026-12-02), uses the 95-A endpoint (rmis-backend 9355883, needs migrations accounts 0041 and reports 0006). Data Exports tab unchanged. No figure on screen changed.
 
 ### 2026.12.02.1148
 

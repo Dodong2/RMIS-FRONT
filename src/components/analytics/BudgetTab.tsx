@@ -1,11 +1,12 @@
 import type { PerformanceDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { monthLabel, peso } from "./format";
 import { ChartCard, EmptyChart, KpiBox, TrendBar } from "./ProtoCharts";
 
 const utilColor = (util: number) => (util >= 90 ? "#ef4444" : util >= 70 ? "#f59e0b" : "#0891b2");
 
-export function BudgetTab({ data }: { data: PerformanceDashboard | null }) {
+export function BudgetTab({ data, exportScope }: { data: PerformanceDashboard | null; exportScope: string }) {
   if (!data) return <SkeletonRows />;
   const rows = data.projects.filter((r) => r.approved > 0);
   const totalBudget = rows.reduce((a, r) => a + r.approved, 0);
@@ -17,8 +18,39 @@ export function BudgetTab({ data }: { data: PerformanceDashboard | null }) {
   const transactions = months.reduce((a, m) => a + m.count, 0);
   const highest = months.reduce<(typeof months)[number] | null>((best, m) => (m.total > 0 && (!best || m.total > best.total) ? m : best), null);
 
+  const monthSummary = [
+    { label: "Highest Month", val: highest ? monthLabel(highest.month) : "—", sub: peso(highest?.total ?? 0) },
+    { label: "Avg/Month", val: peso(periodTotal / Math.max(months.length, 1)), sub: "monthly avg." },
+    { label: "Period Total", val: peso(periodTotal), sub: `${transactions} transaction${transactions !== 1 ? "s" : ""}` },
+  ];
+
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Value", "Note"],
+      body: [
+        ["Total Budget", peso(totalBudget), `${rows.length} project${rows.length !== 1 ? "s" : ""} with a budget`],
+        ["Total Disbursed", peso(totalDisbursed), `${utilization}% utilization`],
+        ["Remaining", peso(totalBudget - totalDisbursed), "Undisbursed"],
+        ["Avg. Utilization", `${utilization}%`, ""],
+      ],
+    },
+    {
+      heading: "Budget Utilization by Project",
+      head: ["NTP", "Title", "Disbursed", "Approved", "Utilization"],
+      body: rows.map((p) => [p.project_code, p.title, peso(p.actual), peso(p.approved), `${Math.round(p.financial_pct ?? 0)}%`]),
+    },
+    {
+      heading: "Monthly Disbursement Trend (Latest 12 Months)",
+      head: ["Month", "Total", "Transactions"],
+      body: transactions > 0 ? months.map((m) => [monthLabel(m.month), peso(m.total), m.count]) : [],
+    },
+    { heading: "Disbursement Period Summary", head: ["Item", "Value", "Note"], body: monthSummary.map((m) => [m.label, m.val, m.sub]) },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Budget" scope={exportScope} sections={exportSections} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiBox label="Total Budget" value={peso(totalBudget)} sub={`${rows.length} project${rows.length !== 1 ? "s" : ""} with a budget`} color="#0d2a5e" />
         <KpiBox label="Total Disbursed" value={peso(totalDisbursed)} sub={`${utilization}% utilization`} color="#0891b2" />
@@ -61,11 +93,7 @@ export function BudgetTab({ data }: { data: PerformanceDashboard | null }) {
             <EmptyChart message="No disbursement records found for the selected filters." />
           )}
           <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-            {[
-              { label: "Highest Month", val: highest ? monthLabel(highest.month) : "—", sub: peso(highest?.total ?? 0) },
-              { label: "Avg/Month", val: peso(periodTotal / Math.max(months.length, 1)), sub: "monthly avg." },
-              { label: "Period Total", val: peso(periodTotal), sub: `${transactions} transaction${transactions !== 1 ? "s" : ""}` },
-            ].map((item) => (
+            {monthSummary.map((item) => (
               <div key={item.label} className="p-3 rounded-xl" style={{ background: "#f0f9ff" }}>
                 <p className="text-xs" style={{ color: "#94a3b8" }}>{item.label}</p>
                 <p className="text-sm font-black mt-0.5" style={{ color: "#0d2a5e" }}>{item.val}</p>

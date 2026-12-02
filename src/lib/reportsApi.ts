@@ -1,5 +1,6 @@
 import { apiClient } from "./apiClient";
 import type { AccomplishmentSummary, GeneratedReportLog, ReportFormat } from "../types/reports";
+import type { ExportDoc } from "./exportFiles";
 
 function extractFilename(disposition: unknown, fallback: string): string {
   if (typeof disposition !== "string") return fallback;
@@ -12,7 +13,10 @@ export async function downloadReport(
   params: Record<string, string | number | undefined>,
   fallbackName: string,
 ) {
-  const response = await apiClient.get(url, { params, responseType: "blob" });
+  saveDownload(await apiClient.get(url, { params, responseType: "blob" }), fallbackName);
+}
+
+function saveDownload(response: { data: unknown; headers: Record<string, unknown> }, fallbackName: string) {
   const filename = extractFilename(response.headers["content-disposition"], fallbackName);
   const blobUrl = window.URL.createObjectURL(response.data as Blob);
   const link = document.createElement("a");
@@ -37,7 +41,26 @@ export async function reportErrorMessage(err: unknown, fallback: string): Promis
   }
 }
 
+export type AnalyticsExportFormat = "pdf" | "docx";
+
+/** Client Task 95: the PDF uses a standard font without the peso sign, so it is spelled out there (Word keeps ₱). */
+export function analyticsPayload(doc: ExportDoc, format: AnalyticsExportFormat): ExportDoc {
+  if (format !== "pdf") return doc;
+  const safe = (v: string | number) => String(v).replace(/₱/g, "PHP ");
+  return {
+    title: safe(doc.title),
+    scope: safe(doc.scope),
+    sections: doc.sections.map((s) => ({ heading: safe(s.heading), head: s.head.map(safe), body: s.body.map((row) => row.map(safe)) })),
+  };
+}
+
 export const reportsApi = {
+  /** Client Task 95: one Analytics tab as a PDF or Word file (analytics.export, RIUH and up). */
+  exportAnalytics: async (doc: ExportDoc, format: AnalyticsExportFormat) =>
+    saveDownload(
+      await apiClient.post("/api/reports/analytics-export/", analyticsPayload(doc, format), { params: { file_format: format }, responseType: "blob" }),
+      `analytics.${format}`,
+    ),
   downloadAppendixE: (projectId: number, fileFormat: ReportFormat) =>
     downloadReport(`/api/reports/appendix-e/${projectId}/`, { file_format: fileFormat }, `appendix_e.${fileFormat}`),
   downloadAppendixF: (projectId: number, fileFormat: ReportFormat) =>

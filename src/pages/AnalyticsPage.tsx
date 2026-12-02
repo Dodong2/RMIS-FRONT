@@ -27,6 +27,8 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 import { Field, SkeletonRows, TableHead } from "../components/common/proto";
+import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
+import { countRows } from "../components/analytics/format";
 import { BudgetTab } from "../components/analytics/BudgetTab";
 import { DecisionTab } from "../components/analytics/DecisionTab";
 import { ForecastTab } from "../components/analytics/ForecastTab";
@@ -292,14 +294,15 @@ function AnalyticsContent() {
   const sim = complianceDash?.similarity_checks;
   const count = (obj: Record<string, number> | undefined) => Object.values(obj ?? {}).reduce((a, v) => a + v, 0);
 
-  const complianceSnapshot = complianceDash && (
+  const complianceItems = complianceDash && [
+    { icon: <Search className={ICON} aria-hidden="true" />, label: "Similarity checks", val: sim?.total ?? 0, sub: `${sim?.within_threshold ?? 0} within · ${sim?.over_threshold ?? 0} over threshold`, color: "#0891b2" },
+    { icon: <Bot className={ICON} aria-hidden="true" />, label: "AI declarations", val: complianceDash.ai_use_declarations, sub: "Self-declared AI use", color: "#7c3aed" },
+    { icon: <Files className={ICON} aria-hidden="true" />, label: "Review references", val: count(complianceDash.ethics_reviews_by_status), sub: "TRC / integrity / external", color: "#0d2a5e" },
+    { icon: <Scale className={ICON} aria-hidden="true" />, label: "COI / Misconduct", val: count(complianceDash.coi_disclosures_by_status) + count(complianceDash.misconduct_cases_by_status), sub: `${count(complianceDash.coi_disclosures_by_status)} COI · ${count(complianceDash.misconduct_cases_by_status)} cases`, color: "#dc2626" },
+  ];
+  const complianceSnapshot = complianceItems && (
     <div className="grid grid-cols-2 gap-3">
-      {[
-        { icon: <Search className={ICON} aria-hidden="true" />, label: "Similarity checks", val: sim?.total ?? 0, sub: `${sim?.within_threshold ?? 0} within · ${sim?.over_threshold ?? 0} over threshold`, color: "#0891b2" },
-        { icon: <Bot className={ICON} aria-hidden="true" />, label: "AI declarations", val: complianceDash.ai_use_declarations, sub: "Self-declared AI use", color: "#7c3aed" },
-        { icon: <Files className={ICON} aria-hidden="true" />, label: "Review references", val: count(complianceDash.ethics_reviews_by_status), sub: "TRC / integrity / external", color: "#0d2a5e" },
-        { icon: <Scale className={ICON} aria-hidden="true" />, label: "COI / Misconduct", val: count(complianceDash.coi_disclosures_by_status) + count(complianceDash.misconduct_cases_by_status), sub: `${count(complianceDash.coi_disclosures_by_status)} COI · ${count(complianceDash.misconduct_cases_by_status)} cases`, color: "#dc2626" },
-      ].map((s) => (
+      {complianceItems.map((s) => (
         <div key={s.label} className="p-3 rounded-xl" style={{ background: "#f8fafc" }}>
           <p className="text-lg">{s.icon}</p>
           <p className="text-2xl font-black" style={{ color: s.color }}>{s.val}</p>
@@ -309,6 +312,11 @@ function AnalyticsContent() {
       ))}
     </div>
   );
+
+  const exportScope = [
+    scope.campus || "All campuses",
+    selectedCollege ? `${selectedCollege.code} — ${selectedCollege.title}` : "All colleges",
+  ].join(" · ");
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -373,24 +381,50 @@ function AnalyticsContent() {
       </div>
 
       {tab === "overview" && (
-        <OverviewTab data={performanceDash} statusSegments={statusSegments} outputDash={outputDash} complianceSnapshot={complianceSnapshot} />
+        <OverviewTab
+          data={performanceDash}
+          statusSegments={statusSegments}
+          outputDash={outputDash}
+          complianceSnapshot={complianceSnapshot}
+          complianceRows={complianceItems ? complianceItems.map((c) => [c.label, c.val, c.sub]) : null}
+          exportScope={exportScope}
+        />
       )}
 
-      {tab === "portfolio" && <PortfolioTab data={portfolioDash} />}
+      {tab === "portfolio" && <PortfolioTab data={portfolioDash} exportScope={exportScope} />}
 
-      {tab === "projects" && <ProjectsTab data={performanceDash} />}
+      {tab === "projects" && <ProjectsTab data={performanceDash} exportScope={exportScope} />}
 
-      {tab === "budget" && <BudgetTab data={performanceDash} />}
+      {tab === "budget" && <BudgetTab data={performanceDash} exportScope={exportScope} />}
 
-      {tab === "forecast" && <ForecastTab data={performanceDash} forecast={forecastDash} />}
+      {tab === "forecast" && <ForecastTab data={performanceDash} forecast={forecastDash} exportScope={exportScope} />}
 
-      {tab === "decision" && canSeeDss && <DecisionTab data={performanceDash} />}
+      {tab === "decision" && canSeeDss && <DecisionTab data={performanceDash} exportScope={exportScope} />}
 
       {tab === "compliance" && canSeeCompliance &&
         (!complianceDash ? (
           <SkeletonRows />
         ) : (
           <>
+            <AnalyticsExportButton
+              title="Analytics — Compliance"
+              scope={exportScope}
+              sections={() => [
+                {
+                  heading: "Summary",
+                  head: ["Metric", "Value", "Note"],
+                  body: [
+                    ["AI Use Declarations", complianceDash.ai_use_declarations, ""],
+                    ["Similarity Checks", sim?.total ?? 0, `${sim?.within_threshold ?? 0} within threshold`],
+                    ["Over Threshold", sim?.over_threshold ?? 0, "Similarity above the limit"],
+                    ["Misconduct Cases", count(complianceDash.misconduct_cases_by_status), ""],
+                  ],
+                },
+                { heading: "Review References by Status", head: ["Status", "Count"], body: countRows(complianceDash.ethics_reviews_by_status, (k) => REVIEW_STATUS_LABELS[k] ?? humanize(k)) },
+                { heading: "COI Disclosures by Status", head: ["Status", "Count"], body: countRows(complianceDash.coi_disclosures_by_status, (k) => COI_STATUS_LABELS[k] ?? humanize(k)) },
+                { heading: "Misconduct Cases by Status", head: ["Status", "Count"], body: countRows(complianceDash.misconduct_cases_by_status, (k) => MISCONDUCT_STATUS_LABELS[k] ?? humanize(k)) },
+              ]}
+            />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <KpiBox label="AI Use Declarations" value={String(complianceDash.ai_use_declarations)} color="#7c3aed" />
               <KpiBox label="Similarity Checks" value={String(sim?.total ?? 0)} sub={`${sim?.within_threshold ?? 0} within threshold`} color="#0891b2" />
@@ -411,13 +445,29 @@ function AnalyticsContent() {
           </>
         ))}
 
-      {tab === "outputs" && <OutputsTab data={performanceDash} outputDash={outputDash} />}
+      {tab === "outputs" && <OutputsTab data={performanceDash} outputDash={outputDash} exportScope={exportScope} />}
 
       {tab === "rde" &&
         (!rdeDash ? (
           <SkeletonRows />
         ) : (
           <>
+            <AnalyticsExportButton
+              title="Analytics — RDE Thrust"
+              scope={exportScope}
+              sections={() => [
+                {
+                  heading: "Summary",
+                  head: ["Metric", "Value"],
+                  body: [
+                    ["RDE Thrusts Covered", Object.keys(rdeDash.by_thrust).length],
+                    ["Aligned Projects", count(rdeDash.by_thrust)],
+                    ["No RDE Thrust Recorded", rdeDash.unaligned_count],
+                  ],
+                },
+                { heading: "Projects by RDE Thrust", head: ["RDE Thrust", "Projects"], body: countRows(rdeDash.by_thrust, (k) => k) },
+              ]}
+            />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <KpiBox label="RDE Thrusts Covered" value={String(Object.keys(rdeDash.by_thrust).length)} color="#0d2a5e" />
               <KpiBox label="Aligned Projects" value={String(count(rdeDash.by_thrust))} color="#059669" />
@@ -431,6 +481,30 @@ function AnalyticsContent() {
 
       {tab === "planning" && (
         <>
+          <AnalyticsExportButton
+            title="Analytics — Planning Targets"
+            scope={`Actual vs. Target: ${planningYear || "All years"}`}
+            sections={() => [
+              {
+                heading: "Actual vs. Target",
+                head: ["Metric", "Campus", "Year", "Target", "Actual", "% of Target", "Status"],
+                body: planningComparison.map((r) => [
+                  PLANNING_METRIC_LABELS[r.metric],
+                  r.campus || "Institution-wide",
+                  r.target_year,
+                  r.target_value,
+                  r.actual_value ?? "—",
+                  `${r.pct_of_target ?? 0}%`,
+                  pctStatus(r.pct_of_target).label,
+                ]),
+              },
+              {
+                heading: "All Planning Targets",
+                head: ["Metric", "Campus", "Year", "Target"],
+                body: (planningTargets ?? []).map((t) => [PLANNING_METRIC_LABELS[t.metric], t.campus || "Institution-wide", t.target_year, t.target_value]),
+              },
+            ]}
+          />
           {canManageTargets && (
             <ChartCard title="Set a Planning Target">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

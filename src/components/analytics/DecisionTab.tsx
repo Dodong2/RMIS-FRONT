@@ -4,6 +4,7 @@ import { decisionSupportApi } from "../../lib/decisionSupportApi";
 import type { FundingAllocationDashboard, PerformanceDashboard } from "../../types/dashboard";
 import type { AHPMatrixRun, DecisionCriterion } from "../../types/decisionSupport";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { peso } from "./format";
 import { ChartCard, EmptyChart, MiniBar } from "./ProtoCharts";
 
@@ -15,7 +16,7 @@ const DECISION_META: Record<string, { label: string; color: string; background: 
   none: { label: "Undecided", color: "#64748b", background: "#f1f5f9" },
 };
 
-export function DecisionTab({ data }: { data: PerformanceDashboard | null }) {
+export function DecisionTab({ data, exportScope }: { data: PerformanceDashboard | null; exportScope: string }) {
   const [allocation, setAllocation] = useState<FundingAllocationDashboard | null | undefined>(undefined);
   const [ahpRun, setAhpRun] = useState<AHPMatrixRun | null>(null);
   const [criteria, setCriteria] = useState<DecisionCriterion[]>([]);
@@ -54,8 +55,33 @@ export function DecisionTab({ data }: { data: PerformanceDashboard | null }) {
   const names = new Map(criteria.map((c) => [String(c.id), c.name]));
   const weights = Object.entries(runWeights ?? ahpRun?.weights ?? {}).sort((a, b) => b[1] - a[1]);
 
+  const exportSections = () => [
+    {
+      heading: "AHP Criteria Weights",
+      head: ["Criterion", "Weight"],
+      body: allocation
+        ? [
+            ...weights.map(([id, w]) => [names.get(id) ?? `Criterion ${id}`, `${Math.round(w * 100)}%`]),
+            ...(weights.length && ahpRun?.consistency_ratio != null
+              ? [["Consistency Ratio (CR)", `${ahpRun.consistency_ratio.toFixed(2)} ${ahpRun.is_consistent ? "< 0.10 (Acceptable)" : "> 0.10 (Inconsistent)"}`]]
+              : []),
+            ...(weights.length ? [["Source", `AHP model "${ahpRun?.label}" used by run "${allocation.label || `#${allocation.run}`}"`]] : []),
+          ]
+        : [],
+    },
+    {
+      heading: "WSM Proposal Ranking & Allocation Recommendations",
+      head: ["Rank", "NTP", "Title", "Requested (LIB)", "WSM Score", "Recommendation"],
+      body: ranking.map((r) => {
+        const approved = inScope.get(r.project)?.approved ?? 0;
+        return [`#${r.rank}`, r.project_code, r.title, approved ? peso(approved) : "—", Number(r.composite_score).toFixed(2), DECISION_META[r.decision ?? "none"].label];
+      }),
+    },
+  ];
+
   return (
     <div className="space-y-4">
+      <AnalyticsExportButton title="Analytics — Decision Support" scope={exportScope} sections={exportSections} />
       <div className="rounded-2xl p-5" style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)" }}>
         <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "rgba(203,213,225,0.7)" }}>MCDA Decision Support System</p>
         <p className="text-white font-black text-lg">AHP &amp; WSM Funding Allocation Insights</p>

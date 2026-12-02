@@ -141,4 +141,6 @@ export const PROGRESS_REPORT_ROLE_CODES = ["system_admin", "project_leader", "ri
 export const MILESTONE_CHANGE_ROLE_CODES = ["system_admin", "project_leader", "riuh", "crc_chair"];
 export const MILESTONE_CHANGE_REVIEW_ROLE_CODES = ["system_admin", "riuh"];
 export const PROCUREMENT_ANALYTICS_ROLE_CODES = ["system_admin", "procurement_officer_lib", "university_admin"];
+// Client Task 95 (2026-12-02): Export PDF/Word on analytics pages, RIUH and up (backend analytics.export)
+export const ANALYTICS_EXPORT_ROLE_CODES = ["system_admin", "vprei", "university_admin", "crc_chair", "riuh"];
 export const PROJECT_PAGE_ROLE_CODES = Object.keys(ROLE_META).filter((code) => code !== "project_staff");

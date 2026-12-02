@@ -2,6 +2,14 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export const peso = (n: number) => `₱${Math.round(n).toLocaleString("en-PH")}`;
 
+// Client Task 95: a by-key count as an export table, sorted like CountBars (all zero = no rows, like its empty state).
+export function countRows(data: Record<string, number>, labelFor: (k: string) => string): (string | number)[][] {
+  const rows = Object.entries(data).sort((a, b) => b[1] - a[1]);
+  return rows.every(([, v]) => v === 0) ? [] : rows.map(([k, v]) => [labelFor(k), v]);
+}
+
+export const pctText = (pct: number | null) => (pct === null ? "—" : `${Math.round(pct)}%`);
+
 export const monthLabel = (yyyyMm: string) => `${MONTHS[Number(yyyyMm.slice(5)) - 1]} ${yyyyMm.slice(2, 4)}`;
 
 
