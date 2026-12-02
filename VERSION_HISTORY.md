@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1650**
+**Latest version: 2026.12.02.1652**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1652
+
+- **Date and time:** 2026-12-02 16:52 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Analytics RDE Thrust: clicking a bar in Projects by RDE Thrust lists the projects under that thrust (Project Name, Approved Budget, Campus, College, Project Leader, Completion Rate). Export to Excel, PDF or Word for the selected thrust or all thrusts, one table per thrust.
+- **Affected modules:** Analytics (RDE Thrust)
+- **Notes:** Client Task 98. Uses rmis-backend 093ca4a (rde_thrust on performance rows) and a36cf2b (Excel). No migration.
 
 ### 2026.12.02.1650
 

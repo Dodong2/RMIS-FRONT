@@ -28,7 +28,9 @@ import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 import { Field, SkeletonRows, TableHead } from "../components/common/proto";
 import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
+import { thrustGroups } from "../components/analytics/drillDown";
 import { countRows } from "../components/analytics/format";
+import { ProjectDrillDown } from "../components/analytics/ProjectDrillDown";
 import { BudgetTab } from "../components/analytics/BudgetTab";
 import { DecisionTab } from "../components/analytics/DecisionTab";
 import { ForecastTab } from "../components/analytics/ForecastTab";
@@ -121,6 +123,7 @@ function AnalyticsContent() {
   const [complianceDash, setComplianceDash] = useState<ComplianceDashboard | null>(null);
   const [outputDash, setOutputDash] = useState<OutputDashboard | null>(null);
   const [rdeDash, setRdeDash] = useState<RdeThrustAlignment | null>(null);
+  const [rdeKey, setRdeKey] = useState<string | null>(null);
   const [portfolioDash, setPortfolioDash] = useState<PortfolioDashboard | null>(null);
   const [performanceDash, setPerformanceDash] = useState<PerformanceDashboard | null>(null);
   const [portfolioCampuses, setPortfolioCampuses] = useState<string[]>([]);
@@ -474,8 +477,33 @@ function AnalyticsContent() {
               <KpiBox label="No RDE Thrust Recorded" value={String(rdeDash.unaligned_count)} sub="Needs alignment" color="#dc2626" />
             </div>
             <ChartCard title="Projects by RDE Thrust">
-              <CountBars data={rdeDash.by_thrust} labelFor={(k) => k} emptyMessage="No RDE thrust recorded on any project yet." />
+              <CountBars
+                data={rdeDash.by_thrust}
+                labelFor={(k) => k}
+                emptyMessage="No RDE thrust recorded on any project yet."
+                onSelect={performanceDash ? (k) => setRdeKey(rdeKey === k ? null : k) : undefined}
+                selected={rdeKey}
+              />
+              {performanceDash && count(rdeDash.by_thrust) > 0 && (
+                <p className="pt-2 text-[11px]" style={{ color: "#94a3b8" }}>Click a bar to see its projects.</p>
+              )}
             </ChartCard>
+            {(() => {
+              const groups = performanceDash ? thrustGroups(performanceDash.projects, rdeDash.by_thrust) : [];
+              const selected = groups.find((g) => g.key === rdeKey);
+              return selected ? (
+                <ProjectDrillDown
+                  noun="RDE Thrust"
+                  selected={selected}
+                  groups={groups}
+                  allLabel="All RDE Thrusts"
+                  exportTitle="Projects by RDE Thrust"
+                  exportScope={exportScope}
+                  formats={["xlsx", "pdf", "docx"]}
+                  onClose={() => setRdeKey(null)}
+                />
+              ) : null;
+            })()}
           </>
         ))}
 

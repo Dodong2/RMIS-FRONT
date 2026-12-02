@@ -45,3 +45,10 @@ export function sdgGroups(rows: PerformanceProjectRow[], nums: number[], labels:
 }
 
 export const sdgList = (r: PerformanceProjectRow) => [...r.sdgs].sort((a, b) => a - b).map((n) => `SDG ${n}`).join(", ") || "—";
+
+// Task 98: one group per RDE Thrust bar, in the bars' order (most projects first), from each row's own rde_thrust.
+export function thrustGroups(rows: PerformanceProjectRow[], byThrust: Record<string, number>): DrillGroup[] {
+  return Object.entries(byThrust)
+    .sort((a, b) => b[1] - a[1])
+    .map(([thrust]) => ({ key: thrust, label: thrust, rows: rows.filter((r) => r.rde_thrust === thrust) }));
+}

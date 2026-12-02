@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PerformanceProjectRow } from "../../types/dashboard";
-import { DRILL_HEAD, drillCells, drillSections, fundingGroups, sdgGroups, sdgList } from "./drillDown";
+import { DRILL_HEAD, drillCells, drillSections, fundingGroups, sdgGroups, sdgList, thrustGroups } from "./drillDown";
 
 const row = (over: Partial<PerformanceProjectRow>): PerformanceProjectRow => ({
   project: 1, project_code: "NTP-1", title: "Project A", priority_area: "", status: "active", funding_type: "external",
@@ -54,5 +54,19 @@ describe("Analytics drill-down (client Tasks 96-98)", () => {
     expect(all[0].head.at(-1)).toBe("Aligned SDGs");
     expect(all[0].body.map((r) => r.at(-1))).toEqual(["SDG 4, SDG 9", "SDG 4"]);
     expect(sdgList(rows[2])).toBe("—");
+  });
+
+  it("groups projects by their own RDE Thrust in the bars' order (Task 98)", () => {
+    const rows = [
+      row({ project: 1, rde_thrust: "2 - Natural Resources" }),
+      row({ project: 2, rde_thrust: "1 - Computing" }),
+      row({ project: 3, rde_thrust: "1 - Computing" }),
+      row({ project: 4, rde_thrust: "" }),
+    ];
+    const groups = thrustGroups(rows, { "2 - Natural Resources": 1, "1 - Computing": 2 });
+    expect(groups.map((g) => [g.label, g.rows.map((r) => r.project)])).toEqual([
+      ["1 - Computing", [2, 3]],
+      ["2 - Natural Resources", [1]],
+    ]);
   });
 });
