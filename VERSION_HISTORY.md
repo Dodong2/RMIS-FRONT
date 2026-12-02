@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1815**
+**Latest version: 2026.12.02.1842**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1842
+
+- **Date and time:** 2026-12-02 18:42 (Asia/Manila)
+- **Category:** Performance (backend)
+- **Summary:** Project list (/api/projects/) no longer loads the LIB review snapshots it never shows; that query went from ~0.6 s to ~0.07 s.
+- **Affected modules:** Project Management, Dashboard, every page that lists projects
+- **Notes:** Backend-only (rmis-backend Task 101). Same response, no migration. Version-only frontend commit.
 
 ### 2026.12.02.1815
 
