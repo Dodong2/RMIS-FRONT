@@ -681,13 +681,11 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-12-02, perf T3 on `main`, NOT pushed: version-only commit `edf8e62` (v2026.12.02.1354) for be `92a2964`. Memory note: `daphne-killed-request-2026-11-18`.
-- Backend: `monitoring/status/<id>/` and `risk/status/<id>/` now 404 outside `visible_projects` (like the project detail). Same JSON. No frontend change needed: ProjectsPage cards, Dashboard M&E, MonitoringPage, ProjectDetailPage and EarlyWarning all take ids from the scoped project list.
-- Tests (backend): new `monitoring.test_status_scope` 3/3; monitoring + risk_indicators + research_projects 314/314. Browser not tested. Test guide 16Z-CL.
-- Before that, same day: client Task 95 (Analytics/Procurement Analytics/DSS/Budget Forecasting/Risk Management PDF/Word export, fe `a592e2d`..`51006a8`, v2026.12.02.1240) pushed and migrated; see memory `task-95-analytics-export-2026-12-02`. Known limits: 2000 rows / 20 columns per export file; `de4df1a` commit message says "2026.12.02.xxxx" (files are right).
+2026-12-02, version-only commit `a2f3f14` (v2026.12.02.1619) on `main`, NOT pushed, for be `057bd89` (empty unused `projects/` placeholder removed). No frontend code changed, no screen changed.
+- Before that, same day: perf T3 (fe `edf8e62`, v2026.12.02.1354) and client Task 95 (Analytics/Procurement Analytics/DSS/Budget Forecasting/Risk Management PDF/Word export, fe `a592e2d`..`51006a8`) are pushed; see memory `task-95-analytics-export-2026-12-02`. Known limits: 2000 rows / 20 columns per export file; `de4df1a` commit message says "2026.12.02.xxxx" (files are right).
 
 ## Next thing to do in this repo
-1. Carl: push be `92a2964` first and redeploy, then fe `edf8e62` + this handover (Netlify 2026.12.02.1354).
+1. Carl: push fe `a2f3f14` + this handover, and be `057bd89` (Netlify 2026.12.02.1619).
 2. Browser-test 16Z-CL (each role's status/risk screens unchanged, no error toast), 16Z-CH..CK (exports), plus pending 16Z-CF/CG, 16Z-CB..CE, 16Z-BT..CA.
 3. Open: backend `scope_tasks` unscoped for some roles (backlog); bell items have no read state; "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
 4. Every task goes through `dss/CLAUDE.md`, bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
