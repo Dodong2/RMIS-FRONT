@@ -41,7 +41,7 @@ export async function reportErrorMessage(err: unknown, fallback: string): Promis
   }
 }
 
-export type AnalyticsExportFormat = "pdf" | "docx";
+export type AnalyticsExportFormat = "pdf" | "docx" | "xlsx";
 
 /** Client Task 95: the PDF uses a standard font without the peso sign, so it is spelled out there (Word keeps ₱). */
 export function analyticsPayload(doc: ExportDoc, format: AnalyticsExportFormat): ExportDoc {

@@ -6,12 +6,20 @@ import { notify } from "../../lib/notify";
 import { reportErrorMessage, reportsApi, type AnalyticsExportFormat } from "../../lib/reportsApi";
 import { ANALYTICS_EXPORT_ROLE_CODES } from "../../lib/roles";
 
-const FORMATS: [AnalyticsExportFormat, string][] = [
-  ["pdf", "PDF"],
-  ["docx", "Word"],
-];
+const LABELS: Record<AnalyticsExportFormat, string> = { xlsx: "Excel", pdf: "PDF", docx: "Word" };
+const COLORS: Record<AnalyticsExportFormat, string> = { xlsx: "#059669", pdf: "#dc2626", docx: "#1d4ed8" };
 
-export function AnalyticsExportButton({ title, scope, sections }: { title: string; scope: string; sections: () => ExportSection[] }) {
+export function AnalyticsExportButton({
+  title,
+  scope,
+  sections,
+  formats = ["pdf", "docx"],
+}: {
+  title: string;
+  scope: string;
+  sections: () => ExportSection[];
+  formats?: AnalyticsExportFormat[];
+}) {
   const { user } = useAuth();
   const [busy, setBusy] = useState<AnalyticsExportFormat | null>(null);
   if (!ANALYTICS_EXPORT_ROLE_CODES.includes(user?.role?.code ?? "")) return null;
@@ -35,16 +43,16 @@ export function AnalyticsExportButton({ title, scope, sections }: { title: strin
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           Export
         </span>
-        {FORMATS.map(([format, label]) => (
+        {formats.map((format) => (
           <button
             key={format}
             type="button"
-            onClick={() => run(format, label)}
+            onClick={() => run(format, LABELS[format])}
             disabled={busy !== null}
             className="px-3 py-1.5 rounded-lg text-xs font-bold text-white disabled:opacity-50"
-            style={{ background: format === "pdf" ? "#dc2626" : "#1d4ed8" }}
+            style={{ background: COLORS[format] }}
           >
-            {busy === format ? "Exporting…" : label}
+            {busy === format ? "Exporting…" : LABELS[format]}
           </button>
         ))}
       </div>

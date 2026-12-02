@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import type { PerformanceProjectRow } from "../../types/dashboard";
+import { DRILL_HEAD, drillCells, drillSections, fundingGroups } from "./drillDown";
+
+const row = (over: Partial<PerformanceProjectRow>): PerformanceProjectRow => ({
+  project: 1, project_code: "NTP-1", title: "Project A", priority_area: "", status: "active", funding_type: "external",
+  team_members: 0, campus: "Sta. Cruz", college: "CCS — College of Computer Studies", college_code: "CCS",
+  college_title: "College of Computer Studies", leader_id: 9, leader: "Juan Dela Cruz", leader_position: "", leader_office: "",
+  physical_pct: 66.6, financial_pct: null, milestones_done: 2, milestones_total: 3, outputs: 0, approved: 1250000, actual: 0,
+  ...over,
+});
+
+describe("Analytics drill-down (client Tasks 96-98)", () => {
+  it("shows the six requested columns for a project", () => {
+    expect(DRILL_HEAD).toEqual(["Project Name", "Approved Budget", "Campus", "College", "Project Leader", "Completion Rate"]);
+    expect(drillCells(row({}))).toEqual(["Project A", "₱1,250,000", "Sta. Cruz", "College of Computer Studies", "Juan Dela Cruz", "67%"]);
+  });
+
+  it("shows a dash for a missing campus, college, leader or completion rate", () => {
+    expect(drillCells(row({ campus: "", college_title: "", leader: "", physical_pct: null }))).toEqual(["Project A", "₱1,250,000", "—", "—", "—", "—"]);
+  });
+
+  it("lists a funding type's projects with a LIB amount only, so they add up to the bar", () => {
+    const rows = [
+      row({ project: 1, funding_type: "external", approved: 300 }),
+      row({ project: 2, funding_type: "external", approved: 0 }),
+      row({ project: 3, funding_type: "institutional", approved: 500 }),
+    ];
+    const groups = fundingGroups(rows, [
+      { funding_type: "external", label: "Externally-Funded" },
+      { funding_type: "institutional", label: "Institutional (LSPU-Funded)" },
+    ]);
+    expect(groups.map((g) => [g.label, g.rows.map((r) => r.project)])).toEqual([
+      ["Externally-Funded", [1]],
+      ["Institutional (LSPU-Funded)", [3]],
+    ]);
+  });
+
+  it("exports one table per category with its project count", () => {
+    const sections = drillSections([{ key: "a", label: "SDG 4", rows: [row({})] }, { key: "b", label: "SDG 9", rows: [] }], "SDG");
+    expect(sections.map((s) => [s.heading, s.body.length])).toEqual([["SDG: SDG 4 (1 project)", 1], ["SDG: SDG 9 (0 projects)", 0]]);
+    expect(sections[0].head).toBe(DRILL_HEAD);
+  });
+});

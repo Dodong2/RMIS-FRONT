@@ -3,7 +3,9 @@ import { useState, type ReactNode } from "react";
 import type { OutputDashboard, PerformanceDashboard, PerformanceScore } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
 import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
+import { fundingGroups } from "./drillDown";
 import { monthLabel, peso } from "./format";
+import { ProjectDrillDown } from "./ProjectDrillDown";
 import { ChartCard, DonutChart, EmptyChart, HBar, KpiBox, MiniBar, TrendBar } from "./ProtoCharts";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
@@ -71,6 +73,7 @@ export function OverviewTab({
   exportScope: string;
 }) {
   const [page, setPage] = useState(0);
+  const [fundingKey, setFundingKey] = useState<string | null>(null);
   if (!data) return <SkeletonRows />;
 
   const rows = data.projects;
@@ -92,6 +95,8 @@ export function OverviewTab({
 
   const byFunding = data.budget_by_funding_type;
   const maxFunding = Math.max(0, ...byFunding.map((f) => f.total));
+  const funding = fundingGroups(rows, byFunding);
+  const fundingSelected = funding.find((g) => g.key === fundingKey) ?? null;
 
   const outputSummary = [
     { icon: <FileText className={ICON} aria-hidden="true" />, label: "Research Outputs", val: rows.reduce((a, r) => a + r.outputs, 0), sub: "Recorded project outputs", color: "#0d2a5e" },
@@ -213,11 +218,35 @@ export function OverviewTab({
           ) : (
             <div className="space-y-2">
               {byFunding.map((f, i) => (
-                <HBar key={f.funding_type} label={f.label} val={f.total} max={maxFunding} color={["#0d2a5e", "#0891b2", "#7c3aed", "#059669"][i % 4]} valLabel={peso(f.total)} />
+                <HBar
+                  key={f.funding_type}
+                  label={f.label}
+                  val={f.total}
+                  max={maxFunding}
+                  color={["#0d2a5e", "#0891b2", "#7c3aed", "#059669"][i % 4]}
+                  valLabel={peso(f.total)}
+                  onClick={() => setFundingKey(fundingKey === f.funding_type ? null : f.funding_type)}
+                  selected={fundingKey === f.funding_type}
+                />
               ))}
+              <p className="pt-1 text-[11px]" style={{ color: "#94a3b8" }}>Click a bar to see its projects.</p>
             </div>
           )}
         </ChartCard>
+
+        {fundingSelected && (
+          <ProjectDrillDown
+            className="md:col-span-2 xl:col-span-3"
+            noun="Funding Type"
+            selected={fundingSelected}
+            groups={funding}
+            allLabel="All funding types"
+            exportTitle="Budget Allocation by Funding Type"
+            exportScope={exportScope}
+            formats={["xlsx", "pdf"]}
+            onClose={() => setFundingKey(null)}
+          />
+        )}
 
         <ChartCard title="Research Output Summary" className="order-1">
           <div className="grid grid-cols-2 gap-3">

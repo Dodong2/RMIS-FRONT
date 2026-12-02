@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1619**
+**Latest version: 2026.12.02.1646**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1646
+
+- **Date and time:** 2026-12-02 16:46 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Analytics Overview: clicking a bar of Budget Allocation by Funding Type lists its projects (Project Name, Approved Budget, Campus, College, Project Leader, Completion Rate). The list exports to Excel or PDF, for the selected funding type or all funding types.
+- **Affected modules:** Analytics (Overview)
+- **Notes:** Client Task 96, rmis-backend a36cf2b (analytics export accepts xlsx). No migration. Completion Rate = milestones done / total, like the Projects tab.
 
 ### 2026.12.02.1619
 

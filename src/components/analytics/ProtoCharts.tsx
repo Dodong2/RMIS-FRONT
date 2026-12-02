@@ -35,27 +35,75 @@ export function EmptyChart({ message }: { message: string }) {
   );
 }
 
-export function HBar({ label, val, max, color, valLabel }: { label: string; val: number; max: number; color: string; valLabel: string }) {
+export function HBar({
+  label,
+  val,
+  max,
+  color,
+  valLabel,
+  onClick,
+  selected = false,
+}: {
+  label: string;
+  val: number;
+  max: number;
+  color: string;
+  valLabel: string;
+  onClick?: () => void;
+  selected?: boolean;
+}) {
   const pct = max ? Math.min(100, (val / max) * 100) : 0;
-  return (
-    <div className="flex items-center gap-3 py-1.5">
-      <p className="text-xs w-40 shrink-0 text-right truncate" style={{ color: "#64748b" }} title={label}>{label}</p>
-      <div className="flex-1 h-6 rounded-lg overflow-hidden relative" style={{ background: "#f0f4f8" }}>
+  const body = (
+    <>
+      <p className={`text-xs w-40 shrink-0 text-right truncate ${selected ? "font-bold" : ""}`} style={{ color: selected ? "#0d2a5e" : "#64748b" }} title={label}>{label}</p>
+      <div className="flex-1 h-6 rounded-lg overflow-hidden relative" style={{ background: "#f0f4f8", boxShadow: selected ? `0 0 0 2px ${color}` : undefined }}>
         <div className="h-full rounded-lg transition-all" style={{ width: `${pct}%`, background: color }} />
         <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold" style={{ color: pct > 20 ? "white" : "#334155" }}>{valLabel}</span>
       </div>
-    </div>
+    </>
   );
+  // Client Tasks 96-98: a clickable bar opens the projects behind it.
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} aria-pressed={selected} aria-label={`${label}: ${valLabel}. Show projects`} className="flex w-full items-center gap-3 py-1.5 rounded-lg cursor-pointer hover:bg-slate-50">
+        {body}
+      </button>
+    );
+  }
+  return <div className="flex items-center gap-3 py-1.5">{body}</div>;
 }
 
-export function CountBars({ data, labelFor, emptyMessage, color }: { data: Record<string, number>; labelFor: (k: string) => string; emptyMessage: string; color?: string }) {
+export function CountBars({
+  data,
+  labelFor,
+  emptyMessage,
+  color,
+  onSelect,
+  selected = null,
+}: {
+  data: Record<string, number>;
+  labelFor: (k: string) => string;
+  emptyMessage: string;
+  color?: string;
+  onSelect?: (key: string) => void;
+  selected?: string | null;
+}) {
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]);
   if (rows.length === 0 || rows.every(([, v]) => v === 0)) return <EmptyChart message={emptyMessage} />;
   const max = Math.max(...rows.map(([, v]) => v));
   return (
     <div className="space-y-1">
       {rows.map(([k, v], i) => (
-        <HBar key={k} label={labelFor(k)} val={v} max={max} color={color ?? PALETTE[i % PALETTE.length]} valLabel={String(v)} />
+        <HBar
+          key={k}
+          label={labelFor(k)}
+          val={v}
+          max={max}
+          color={color ?? PALETTE[i % PALETTE.length]}
+          valLabel={String(v)}
+          onClick={onSelect && (() => onSelect(k))}
+          selected={selected === k}
+        />
       ))}
     </div>
   );
