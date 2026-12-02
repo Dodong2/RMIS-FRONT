@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
+import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
 
 // Client Task 66 (2026-11-16): Project Leader, RIUH, CRC/CRD, Finance/Accounting/Budget (+ System Admin).
 const FORECAST_ROLE_CODES = ["system_admin", "project_leader", "riuh", "crc_chair", "finance_budget"];
@@ -155,11 +156,24 @@ function QuickChart({ history, result, scenario }: { history: { key: string; amo
   );
 }
 
+const SCENARIOS: Scenario[] = ["optimistic", "base", "conservative"];
+const cumulAt = (result: QuickResult, actual: number, i: number) => actual + result.base.monthly.slice(0, i + 1).reduce((s, a) => s + a, 0);
+
 const noBacktest = (run: ForecastRun) => (run.backtest_status === "failed" ? "Backtest failed" : "Not backtested");
 
 const backtestNote = (run: ForecastRun) =>
   run.backtest_note ||
   (!run.backtest_status && run.mae == null ? "This run was made before 2026-11-18 and didn't record why it wasn't backtested. Run a new forecast to see the reason." : "");
+
+const runFigures = (run: ForecastRun): [string, string, string, string][] => [
+  ["Approved Budget", run.approved_budget_total ? peso(run.approved_budget_total) : "—", "#0d2a5e", "#e0eaf7"],
+  ["Actual to Date", run.actual_to_date ? peso(run.actual_to_date) : "—", "#0891b2", "#e0f2fe"],
+  ["Projected at Horizon", run.projected_total_at_horizon ? peso(run.projected_total_at_horizon) : "—", run.is_overrun_risk ? "#dc2626" : "#059669", run.is_overrun_risk ? "#fee2e2" : "#d1fae5"],
+  ["Unpaid Commitments (today)", peso(run.unpaid_commitments), "#b45309", "#fef3c7"],
+  ["MAE", run.mae != null ? peso(run.mae) : noBacktest(run), "#475569", "#f1f5f9"],
+  ["RMSE", run.rmse != null ? peso(run.rmse) : noBacktest(run), "#475569", "#f1f5f9"],
+  ["MAPE", run.mape != null ? `${run.mape}%` : run.backtest_status === "completed" ? "Unavailable" : noBacktest(run), "#475569", "#f1f5f9"],
+];
 
 function Pill({ bg, color, children }: { bg: string; color: string; children: React.ReactNode }) {
   return <span className="text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style={{ background: bg, color }}>{children}</span>;
@@ -344,7 +358,7 @@ function ForecastContent() {
           </thead>
           <tbody>
             {result.labels.map((month, i) => {
-              const cumul = actual + result.base.monthly.slice(0, i + 1).reduce((s, a) => s + a, 0);
+              const cumul = cumulAt(result, actual, i);
               return (
                 <tr key={month} className="border-t" style={{ borderColor: "#f1f5f9" }}>
                   <td className="px-3 py-2 font-mono font-semibold" style={{ color: "#0d2a5e" }}>{month}</td>
@@ -394,6 +408,110 @@ function ForecastContent() {
   if (projects.length === 0) return <NoActualData hint="No Active project yet. A project can be forecast once Finance/Accounting/Budget certifies its LIB." />;
 
   const utilNow = budgetTotal > 0 ? Math.round((actual / budgetTotal) * 100) : 0;
+  const comparisonItems = [
+    { label: summary ? "Adjusted Budget" : "LIB Total", val: budgetTotal, color: "#0d2a5e", bg: "#e0eaf7" },
+    { label: "Actual Disbursed", val: actual, color: "#0891b2", bg: "#e0f2fe" },
+    { label: "Remaining Balance", val: budgetTotal - actual, color: "#059669", bg: "#d1fae5" },
+    ...(quick
+      ? SCENARIOS.map((s) => ({
+          label: `${SCENARIO_META[s].label} (${METHOD_META[method].label})`,
+          val: quick[s].projectedFinal,
+          color: SCENARIO_META[s].color,
+          bg: SCENARIO_META[s].bg,
+        }))
+      : []),
+    ...(selectedRun?.projected_total_at_horizon
+      ? [{ label: "ARIMA at horizon", val: Number(selectedRun.projected_total_at_horizon), color: "#6b21a8", bg: "#faf5ff" }]
+      : []),
+  ];
+  const utilRows = [
+    { label: "Actual (to date)", pct: utilNow, color: "#0891b2" },
+    ...(quick ? SCENARIOS.map((s) => ({ label: `${SCENARIO_META[s].label} scenario`, pct: quick[s].utilizationPct, color: SCENARIO_META[s].color })) : []),
+  ];
+
+  const exportTitle = `Budget Forecasting — ${{ results: "Projections & Chart", comparison: "Budget Comparison", saved: "Saved Forecasts" }[tab]}`;
+  const exportScope = [
+    choice ? `${choice.project_code} — ${choice.title}` : "No project",
+    tab !== "saved" && `Method: ${METHOD_META[method].label}`,
+    tab !== "saved" && `Horizon ${horizon} months, buffer ${contingency}%`,
+  ].filter(Boolean).join(" · ");
+  const scenarioSections = (result: QuickResult | null) =>
+    result
+      ? [
+          {
+            heading: "Scenario Summary",
+            head: ["Scenario", "Projected Utilization", "Forecast Total", "Projected Final", "Within Budget"],
+            body: SCENARIOS.map((sc) => {
+              const r = result[sc];
+              return [SCENARIO_META[sc].label, budgetTotal ? `${r.utilizationPct}%` : "—", peso(r.total), peso(r.projectedFinal), budgetTotal > 0 && r.projectedFinal > budgetTotal ? "No, exceeds budget" : "Yes"];
+            }),
+          },
+          {
+            heading: "Monthly Forecast",
+            head: ["Month", "Optimistic", "Base", "Conservative", "Base Cumulative"],
+            body: result.labels.map((m, i) => [m, ...SCENARIOS.map((sc) => peso(result[sc].monthly[i] ?? 0)), peso(cumulAt(result, actual, i))]),
+          },
+        ]
+      : [];
+  const exportSections = () => {
+    if (tab === "saved") {
+      return [
+        {
+          heading: "Saved Forecasts",
+          head: ["Run", "ARIMA Order", "Status", "Overrun Risk", "Months of History", "Projected at Horizon", "Budget", "Actual", "MAPE"],
+          body: runs.map((r) => [new Date(r.run_at).toLocaleString(), r.arima_order || "—", STATUS_META[r.status].label, r.is_overrun_risk ? "Yes" : "No", r.months_of_history, r.projected_total_at_horizon ? peso(r.projected_total_at_horizon) : "—", r.approved_budget_total ? peso(r.approved_budget_total) : "—", r.actual_to_date ? peso(r.actual_to_date) : "—", r.mape != null ? `${r.mape}%` : "n/a"]),
+        },
+      ];
+    }
+    if (tab === "comparison") {
+      return [
+        {
+          heading: "Approved Budget vs. Actuals vs. Projections",
+          head: ["Item", "Amount", "Note"],
+          body: budgetTotal ? comparisonItems.map((i) => [i.label, peso(i.val), i.val > budgetTotal && i.label !== "Remaining Balance" ? "Exceeds budget" : ""]) : [],
+        },
+        { heading: "Utilization", head: ["Basis", "Utilization"], body: budgetTotal ? utilRows.map((r) => [r.label, `${r.pct}%`]) : [] },
+        {
+          heading: "By Category",
+          head: ["Category", "Adjusted", "Disbursed", "Utilization", "Available"],
+          body: budgetTotal && summary ? summary.by_category.map((c) => [c.category.toUpperCase(), peso(c.adjusted), peso(c.actual), `${Math.round(c.utilization_pct ?? 0)}%`, peso(c.available)]) : [],
+        },
+      ];
+    }
+    const status = {
+      heading: "Current Budget Status",
+      head: ["Item", "Value"],
+      body: [
+        [summary ? "Adjusted Budget" : "LIB Total", budgetTotal ? peso(budgetTotal) : "—"],
+        ["Disbursed", peso(actual)],
+        ["Remaining", budgetTotal ? peso(budgetTotal - actual) : "—"],
+        ["Utilization", budgetTotal ? `${utilNow}%` : "—"],
+        ["Months of disbursement history", history.length],
+      ],
+    };
+    const historyRows = { heading: "Actual Monthly Disbursement", head: ["Month", "Disbursed"], body: history.map((h) => [labelOf(h.key), peso(h.amount)]) };
+    if (method !== "arima") return [status, historyRows, ...scenarioSections(quick)];
+    return [
+      status,
+      {
+        heading: "ARIMA Run",
+        head: ["Item", "Value"],
+        body: selectedRun
+          ? [
+              ["Run", `${new Date(selectedRun.run_at).toLocaleString()}${selectedRun.is_saved ? "" : " (preview, not saved)"}`],
+              ["Status", STATUS_META[selectedRun.status].label],
+              ["Months of history", selectedRun.months_of_history],
+              ["ARIMA order", selectedRun.arima_order || "—"],
+              ["Overrun risk", selectedRun.is_overrun_risk ? "Yes" : "No"],
+              ...(selectedRun.status === "success" ? runFigures(selectedRun).map(([l, v]) => [l, v]) : [["Message", selectedRun.error_message || "This run did not produce a forecast."]]),
+              ...(backtestNote(selectedRun) ? [["Backtest note", backtestNote(selectedRun)]] : []),
+            ]
+          : [],
+      },
+      historyRows,
+      ...scenarioSections(arimaResult),
+    ];
+  };
 
   return (
     <div className="space-y-5 animate-fade-in">
@@ -524,6 +642,11 @@ function ForecastContent() {
           </div>
 
           <div className="p-5">
+            {disbursements !== null && (
+              <div className="mb-4">
+                <AnalyticsExportButton title={exportTitle} scope={exportScope} sections={exportSections} />
+              </div>
+            )}
             {disbursements === null ? (
               <div className="h-48 rounded-xl animate-pulse" style={{ background: "#f1f5f9" }} />
             ) : tab === "results" ? (
@@ -558,15 +681,7 @@ function ForecastContent() {
                           arimaResult!,
                           <>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                          {[
-                            ["Approved Budget", selectedRun.approved_budget_total ? peso(selectedRun.approved_budget_total) : "—", "#0d2a5e", "#e0eaf7"],
-                            ["Actual to Date", selectedRun.actual_to_date ? peso(selectedRun.actual_to_date) : "—", "#0891b2", "#e0f2fe"],
-                            ["Projected at Horizon", selectedRun.projected_total_at_horizon ? peso(selectedRun.projected_total_at_horizon) : "—", selectedRun.is_overrun_risk ? "#dc2626" : "#059669", selectedRun.is_overrun_risk ? "#fee2e2" : "#d1fae5"],
-                            ["Unpaid Commitments (today)", peso(selectedRun.unpaid_commitments), "#b45309", "#fef3c7"],
-                            ["MAE", selectedRun.mae != null ? peso(selectedRun.mae) : noBacktest(selectedRun), "#475569", "#f1f5f9"],
-                            ["RMSE", selectedRun.rmse != null ? peso(selectedRun.rmse) : noBacktest(selectedRun), "#475569", "#f1f5f9"],
-                            ["MAPE", selectedRun.mape != null ? `${selectedRun.mape}%` : selectedRun.backtest_status === "completed" ? "Unavailable" : noBacktest(selectedRun), "#475569", "#f1f5f9"],
-                          ].map(([l, v, c, bg]) => (
+                          {runFigures(selectedRun).map(([l, v, c, bg]) => (
                             <div key={l} className="rounded-xl p-3" style={{ background: bg }}>
                               <p className="text-xs font-bold" style={{ color: c }}>{l}</p>
                               <p className="text-lg font-black mt-0.5 font-mono" style={{ color: c }}>{v}</p>
@@ -604,22 +719,7 @@ function ForecastContent() {
                 <div className="space-y-4">
                   <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "#94a3b8" }}>Approved Budget vs. Actuals vs. Projections</p>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {[
-                      { label: summary ? "Adjusted Budget" : "LIB Total", val: budgetTotal, color: "#0d2a5e", bg: "#e0eaf7" },
-                      { label: "Actual Disbursed", val: actual, color: "#0891b2", bg: "#e0f2fe" },
-                      { label: "Remaining Balance", val: budgetTotal - actual, color: "#059669", bg: "#d1fae5" },
-                      ...(quick
-                        ? (["optimistic", "base", "conservative"] as Scenario[]).map((s) => ({
-                            label: `${SCENARIO_META[s].label} (${METHOD_META[method].label})`,
-                            val: quick[s].projectedFinal,
-                            color: SCENARIO_META[s].color,
-                            bg: SCENARIO_META[s].bg,
-                          }))
-                        : []),
-                      ...(selectedRun?.projected_total_at_horizon
-                        ? [{ label: "ARIMA at horizon", val: Number(selectedRun.projected_total_at_horizon), color: "#6b21a8", bg: "#faf5ff" }]
-                        : []),
-                    ].map((item) => {
+                    {comparisonItems.map((item) => {
                       const over = item.val > budgetTotal && item.label !== "Remaining Balance";
                       return (
                         <div key={item.label} className="rounded-xl p-3" style={{ background: item.bg }}>
@@ -631,10 +731,7 @@ function ForecastContent() {
                     })}
                   </div>
                   <div className="rounded-2xl p-4 space-y-3" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-                    {[
-                      { label: "Actual (to date)", pct: utilNow, color: "#0891b2" },
-                      ...(quick ? (["optimistic", "base", "conservative"] as Scenario[]).map((s) => ({ label: `${SCENARIO_META[s].label} scenario`, pct: quick[s].utilizationPct, color: SCENARIO_META[s].color })) : []),
-                    ].map((row) => (
+                    {utilRows.map((row) => (
                       <div key={row.label} className="flex items-center gap-3">
                         <p className="text-xs font-semibold w-40 shrink-0" style={{ color: "#334155" }}>{row.label}</p>
                         <div className="flex-1 rounded-full overflow-hidden" style={{ height: "8px", background: "#e2e8f0" }}>

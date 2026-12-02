@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1205**
+**Latest version: 2026.12.02.1234**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1234
+
+- **Date and time:** 2026-12-02 12:34 (Asia/Manila)
+- **Category:** New feature (frontend)
+- **Summary:** Procurement Analytics, Decision Support (Rankings & Scores, Indicators & Weights, Decision Records) and Budget Forecasting (Projections & Chart, Budget Comparison, Saved Forecasts) have the same Export bar with PDF and Word as the Analytics tabs. One file per tab, the figures as tables, scope = the page's filters, model/run or project. The bar shows only for the RIUH-and-up roles that can open each page.
+- **Affected modules:** Procurement Analytics, Decision Support, Budget Forecasting
+- **Notes:** Task 95-C (2026-12-02), same 95-A endpoint (needs migrations accounts 0041 and reports 0006). Screen figures and existing CSV export unchanged.
 
 ### 2026.12.02.1205
 

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { NoActualData } from "../common/NoActualData";
 import { SkeletonRows } from "../common/proto";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { useAuth } from "../../context/AuthContext";
 import { PROCUREMENT_EVENTS, useRealtime } from "../../hooks/useRealtime";
 import { dashboardApi } from "../../lib/dashboardApi";
@@ -275,9 +276,68 @@ export function ProcurementAnalytics({ rows, campus }: { rows: ProcurementDashRo
   const projects = [...new Map(inCampus.map((r) => [String(r.project), r.project_code])).entries()].sort((x, y) => x[1].localeCompare(y[1]));
   const sel = `${INPUT_CLS} !py-2 text-xs`;
   const lbl = "text-[10px] font-bold uppercase";
+  const onTrackCollege = onTrackBy(scoped, "college");
+  const onTrackLeader = onTrackBy(scoped, "project_leader");
+  const byCategory = spendingByCategory(scoped);
+
+  const exportScope = [
+    campus || "All campuses",
+    f.project && `Project ${projects.find(([id]) => id === f.project)?.[1] ?? f.project}`,
+    f.college,
+    f.libItem,
+    f.status && STATUS_META[f.status as ProcurementStatus]?.label,
+    (f.from || f.to) && `${f.from || "start"} to ${f.to || "today"}`,
+  ].filter(Boolean).join(" · ");
+  const onTrackRows = (groups: typeof onTrackCollege) => groups.map((g) => [g.name, g.total, g.completed, g.overdue, `${g.onTrackPct}%`]);
+  const exportSections = () => [
+    {
+      heading: "Summary",
+      head: ["Metric", "Value", "Note"],
+      body: [
+        ["Approved LIB utilization", `${a.utilizationPct}%`, `${peso(a.disbursed)} utilized of ${peso(a.libTotal)}`],
+        ["Pending requests", a.pending, "Awaiting a decision"],
+        ["Approval rate", `${a.approvalRatePct}%`, `${a.approvedCount} approved of ${a.decidedCount} decided`],
+        ["Average approval time", a.avgApprovalDays === null ? "—" : `${a.avgApprovalDays}d`, "Submission to decision"],
+        ["Procurement completion", `${a.procurementCompletionPct}%`, `${a.completed} of ${a.approvedCount} approved completed`],
+        ["Disbursement completion", `${a.disbursementCompletionPct}%`, `${a.paidCount} of ${a.approvedCount} approved paid`],
+        ["Remaining budget", peso(a.remaining), "Available LIB balance"],
+      ],
+    },
+    { heading: "On Track by College", head: ["College", "Requests", "Completed", "Overdue", "On Track"], body: onTrackRows(onTrackCollege) },
+    { heading: "On Track by Project Leader", head: ["Project Leader", "Requests", "Completed", "Overdue", "On Track"], body: onTrackRows(onTrackLeader) },
+    {
+      heading: "Most Requested LIB Items",
+      head: ["Class", "LIB Item", "Requests", "Amount", "Projects"],
+      body: items.map((i) => [CATEGORY_LABEL[i.category], i.lib_item, i.count, peso(i.amount), i.projects]),
+    },
+    { heading: "Monthly Procurement Requests", head: ["Month", "Requests", "Requested Value"], body: months.map((m) => [monthLabel(m.month), m.count, peso(m.amount)]) },
+    {
+      heading: "Requested to Disbursed Amounts",
+      head: ["Stage", "Amount"],
+      body: scoped.length ? [["Requested", peso(a.funnel.requested)], ["Approved", peso(a.funnel.approved)], ["Procured", peso(a.funnel.procured)], ["Disbursed", peso(a.funnel.disbursed)]] : [],
+    },
+    { heading: "Spending by Project", head: ["Project", "Procured Value"], body: byProject.map((p) => [p.project_code, peso(p.value)]) },
+    { heading: "Spending by LIB Category", head: ["Class", "Procured Value"], body: scoped.length ? byCategory.map((c) => [CATEGORY_LABEL[c.category], peso(c.value)]) : [] },
+    { heading: "Request Status Distribution", head: ["Status", "Requests"], body: [...counts.entries()].map(([st, n]) => [STATUS_META[st].label, n]) },
+    { heading: "Procurement Processing Time", head: ["Elapsed Days", "Transactions"], body: scoped.length ? buckets.map((b) => [b.label, b.count]) : [] },
+    {
+      heading: "Transaction-Level Analytics",
+      head: ["Request Number", "Project", "LIB Item", "Requested", "Approved", "Procured", "Disbursed", "Current Status", "Processing Time"],
+      body: scoped.map((r) => {
+        const amt = stageAmounts(r);
+        return [r.request_no, r.project_code, `${CATEGORY_LABEL[r.category]} · ${r.lib_item}`, peso(amt.requested), peso(amt.approved), peso(amt.procured), peso(amt.disbursed), STATUS_META[r.status].label, r.processing_days === null ? "—" : `${r.processing_days} days`];
+      }),
+    },
+    {
+      heading: "Exception Monitoring",
+      head: ["Request Number", "Project", "LIB Item", "Flag", "Severity", "Amount"],
+      body: flags.map((x) => [x.row.request_no, x.row.project_code, x.row.lib_item, x.label, x.severity, peso(num(x.row.amount))]),
+    },
+  ];
 
   return (
     <div className="space-y-5">
+      <AnalyticsExportButton title="Procurement Analytics" scope={exportScope} sections={exportSections} />
       <Card
         title="Procurement analytics"
         sub="Financial performance and processing efficiency within the active campus scope"
@@ -334,8 +394,8 @@ export function ProcurementAnalytics({ rows, campus }: { rows: ProcurementDashRo
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <OnTrackTable title="On track by college" sub={`Requests not still open after ${OVERDUE_DAYS} days (cancelled left out)`} groups={onTrackBy(scoped, "college")} />
-        <OnTrackTable title="On track by Project Leader" sub={`Requests not still open after ${OVERDUE_DAYS} days (cancelled left out)`} groups={onTrackBy(scoped, "project_leader")} />
+        <OnTrackTable title="On track by college" sub={`Requests not still open after ${OVERDUE_DAYS} days (cancelled left out)`} groups={onTrackCollege} />
+        <OnTrackTable title="On track by Project Leader" sub={`Requests not still open after ${OVERDUE_DAYS} days (cancelled left out)`} groups={onTrackLeader} />
       </div>
 
       <Card title="Most requested LIB items" sub="Number of requests per LIB Item (cancelled left out)">
@@ -381,7 +441,7 @@ export function ProcurementAnalytics({ rows, campus }: { rows: ProcurementDashRo
             {!byProject.length && <p className="text-xs" style={{ color: "#94a3b8" }}>Nothing procured yet.</p>}
           </div>
           <div className="mt-5 grid grid-cols-3 gap-2">
-            {spendingByCategory(scoped).map((c) => (
+            {byCategory.map((c) => (
               <div key={c.category} className="rounded-xl p-3 text-center" style={{ background: "#f8fafc" }}>
                 <p className="text-[10px] font-bold" style={{ color: "#64748b" }}>{CATEGORY_LABEL[c.category]}</p>
                 <p className="mt-1 font-mono text-xs font-black" style={{ color: "#0d2a5e" }}>{peso(c.value)}</p>

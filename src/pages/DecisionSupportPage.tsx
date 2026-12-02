@@ -23,6 +23,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { Field, Pill, ProtoModal, SkeletonRows } from "../components/common/proto";
 import { NoActualData } from "../components/common/NoActualData";
 import { MoneyInput } from "../components/common/MoneyInput";
+import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
 import { useFundingTypes } from "../lib/fundingTypes";
 
 const ICON = "inline-block h-[1em] w-[1em] align-[-0.125em]";
@@ -122,6 +123,14 @@ function scoreToGrade(score: number): ScoreGrade {
   if (score >= 50) return "average";
   if (score >= 35) return "poor";
   return "critical";
+}
+
+function domainAverages(score: ProjectScore, runCriteria: DecisionCriterion[]) {
+  return (Object.keys(DOMAIN_META) as IndicatorDomain[]).flatMap((domain) => {
+    const inDomain = runCriteria.filter((c) => METRIC_META[c.metric_key].domain === domain);
+    if (inDomain.length === 0) return [];
+    return [{ domain, avg: Math.round(inDomain.reduce((s, c) => s + to100(score.normalized_scores[String(c.id)] ?? 0), 0) / inDomain.length) }];
+  });
 }
 
 function GradeBadge({ grade }: { grade: ScoreGrade }) {
@@ -681,10 +690,7 @@ function ScoreDetailModal({
       {tab === "radar" && (
         <div className="space-y-3">
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "#94a3b8" }}>Domain Radar — DSS-04</p>
-          {(Object.keys(DOMAIN_META) as IndicatorDomain[]).map((domain) => {
-            const inDomain = runCriteria.filter((c) => METRIC_META[c.metric_key].domain === domain);
-            if (inDomain.length === 0) return null;
-            const avg = Math.round(inDomain.reduce((s, c) => s + to100(score.normalized_scores[String(c.id)] ?? 0), 0) / inDomain.length);
+          {domainAverages(score, runCriteria).map(({ domain, avg }) => {
             const dm = DOMAIN_META[domain];
             return (
               <div key={domain} className="flex items-center gap-3">
@@ -955,6 +961,98 @@ function DecisionSupportContent() {
   const avgScore = totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : null;
   const attentionCount = totals.filter((t) => t < 50).length;
 
+  const codeOf = (id: number) => projectsById.get(id)?.project_code ?? `#${id}`;
+  const pctW = (w: Record<string, number>, c: DecisionCriterion) => `${((w[String(c.id)] ?? 0) * 100).toFixed(1)}%`;
+  const decisionLabel = (projectId: number) => {
+    const d = decisionByProject.get(projectId);
+    return d ? DECISION_META[d.decision].label : "Pending";
+  };
+  const exportTitle = `Decision Support — ${{ results: "Rankings & Scores", indicators: "Indicators & Weights", decisions: "Decision Records" }[activeTab]}`;
+  const exportScope = [
+    activeModel ? `Model: ${activeModel.label}` : "No model",
+    activeTab !== "indicators" && activeRec && `Run: ${activeRec.label} (${fmtDate(activeRec.created_at)})`,
+    activeTab !== "indicators" && activeRec && `Filters: ${[activeRec.funding_type_filter && fundingTypes.label(activeRec.funding_type_filter), activeRec.campus_filter].filter(Boolean).join(" · ") || "none"}`,
+  ].filter(Boolean).join(" · ");
+  const exportSections = () => {
+    if (activeTab === "indicators") {
+      const list = activeModel ? runCriteria : criteria;
+      return [
+        {
+          heading: "Indicators & Weights",
+          head: ["Indicator", "Domain", "Weight", "Measured From", "Formula", "Status"],
+          body: list.map((c) => {
+            const meta = METRIC_META[c.metric_key];
+            return [c.name, DOMAIN_META[meta.domain].label, activeModel && weights[String(c.id)] !== undefined ? pctW(weights, c) : "—", meta.label, c.formula_mode === "custom" ? c.custom_formula : meta.formula, c.is_active ? "Active" : "Inactive"];
+          }),
+        },
+        {
+          heading: "Weight Source",
+          head: ["Item", "Value"],
+          body: activeModel
+            ? [
+                ["Model status", activeModel.status === "finalized" ? "Finalized" : "Draft"],
+                ["Weights set with", activeModel.status !== "finalized" ? "Not final" : activeModel.weight_source === "manual" ? "Edit Weights" : `AHP, CR ${activeModel.consistency_ratio?.toFixed(4)} (${activeModel.is_consistent ? "consistent" : "inconsistent"})`],
+              ]
+            : [],
+        },
+      ];
+    }
+    if (activeTab === "decisions") {
+      return [
+        {
+          heading: "Decision Records",
+          head: ["NTP", "Title", "Decision", "DSS Score", "Decided By", "Date", "Indicative Amount", "Reference", "Rationale"],
+          body: decisions.map((d) => {
+            const sc = activeRec?.scores.find((s) => s.project === d.project);
+            return [codeOf(d.project), projectsById.get(d.project)?.title ?? "", DECISION_META[d.decision].label, sc ? to100(sc.composite_score) : "—", deciderName(d.decided_by), fmtDate(d.decided_at), d.indicative_amount ? peso(d.indicative_amount) : "—", d.reference_number || "—", (d.rationale || "—").slice(0, 2000)];
+          }),
+        },
+      ];
+    }
+    return [
+      {
+        heading: "Summary",
+        head: ["Metric", "Value"],
+        body: scores.length ? [["Projects Scored", scores.length], ["Highest Score", `${topScore}/100`], ["Portfolio Avg", `${avgScore}/100`], ["Need Attention (below 50)", attentionCount]] : [],
+      },
+      {
+        heading: "Project Rankings",
+        head: ["Rank", "NTP", "Title", "DSS Score", "Grade", "Decision"],
+        body: scores.map((s) => [`#${s.rank}`, codeOf(s.project), projectsById.get(s.project)?.title ?? "", `${to100(s.composite_score)}/100`, GRADE_META[scoreToGrade(to100(s.composite_score))].label, decisionLabel(s.project)]),
+      },
+      {
+        heading: "Score Comparison Table",
+        head: ["NTP", ...runCriteria.map((c) => `${c.name} (${pctW(runWeights, c)})`), "Total", "Grade"],
+        body: scores.map((s) => [codeOf(s.project), ...runCriteria.map((c) => to100(s.normalized_scores[String(c.id)] ?? 0)), to100(s.composite_score), GRADE_META[scoreToGrade(to100(s.composite_score))].label]),
+      },
+      {
+        heading: "Score Breakdown per Indicator",
+        head: ["NTP", "Indicator", "Raw Value", "Score (0-100)", "Weight", "Points"],
+        body: scores.flatMap((s) =>
+          runCriteria.map((c) => {
+            const norm = s.normalized_scores[String(c.id)] ?? 0;
+            const raw = s.raw_scores[String(c.id)];
+            return [codeOf(s.project), c.name, raw === undefined ? "—" : Number(raw.toFixed(2)), to100(norm), pctW(runWeights, c), `+${(norm * (runWeights[String(c.id)] ?? 0) * 100).toFixed(1)}`];
+          }),
+        ),
+      },
+      {
+        heading: "Indicator Radar (Domain Average)",
+        head: ["NTP", "Domain", "Average Score"],
+        body: scores.flatMap((s) => domainAverages(s, runCriteria).map(({ domain, avg }) => [codeOf(s.project), DOMAIN_META[domain].label, avg])),
+      },
+      ...(sensResult
+        ? [
+            {
+              heading: `Sensitivity Analysis (${runCriteria.find((c) => String(c.id) === sensCriterion)?.name ?? "indicator"}: ${(sensResult.old_weight * 100).toFixed(1)}% to ${(sensResult.new_weight * 100).toFixed(1)}%)`,
+              head: ["NTP", "Original Rank", "Adjusted Rank", "Adjusted Score", "Change"],
+              body: sensResult.results.map((r) => [codeOf(r.project), `#${r.original_rank}`, `#${r.adjusted_rank}`, to100(r.adjusted_composite), r.rank_change === 0 ? "No change" : r.rank_change > 0 ? `Up ${r.rank_change}` : `Down ${Math.abs(r.rank_change)}`]),
+            },
+          ]
+        : []),
+    ];
+  };
+
   const selCls = "px-3 py-2 rounded-xl border text-xs outline-none";
   const selSt = { borderColor: "#e2e8f0", background: "white", color: "#334155" };
 
@@ -1101,6 +1199,9 @@ function DecisionSupportContent() {
             </div>
 
             <div className="p-5 flex-1 overflow-y-auto">
+              <div className="mb-4">
+                <AnalyticsExportButton title={exportTitle} scope={exportScope} sections={exportSections} />
+              </div>
               {activeTab !== "indicators" && modelRecRuns.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   <span className="text-xs font-semibold" style={{ color: "#64748b" }}>Scoring run</span>
