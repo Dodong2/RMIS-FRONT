@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1240**
+**Latest version: 2026.12.02.1354**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1354
+
+- **Date and time:** 2026-12-02 13:54 (Asia/Manila)
+- **Category:** Security fix (backend)
+- **Summary:** The project Status (monitoring) and Risk Status endpoints now answer only for projects the user can see, like the project detail; another project's id gives "not found". Screens unchanged: every page already lists only the user's projects.
+- **Affected modules:** Project Monitoring (status), Risk Management (Project Risk Status)
+- **Notes:** Task T3 (2026-12-02), rmis-backend 92a2964. No migration. Version-only frontend commit.
 
 ### 2026.12.02.1240
 
