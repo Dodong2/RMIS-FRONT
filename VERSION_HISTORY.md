@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1646**
+**Latest version: 2026.12.02.1650**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1650
+
+- **Date and time:** 2026-12-02 16:50 (Asia/Manila)
+- **Category:** Feature
+- **Summary:** Analytics Portfolio: clicking an SDG bar in Projects by SDG Alignment lists the projects tagged with that SDG (Project Name, Approved Budget, Campus, College, Project Leader, Completion Rate, Aligned SDGs). Export to Excel or PDF for the selected SDG or all SDGs; a project with several SDGs is listed under each and shows all of them.
+- **Affected modules:** Analytics (Portfolio)
+- **Notes:** Client Task 97, rmis-backend 093ca4a (performance rows carry sdgs and rde_thrust). No migration.
 
 ### 2026.12.02.1646
 

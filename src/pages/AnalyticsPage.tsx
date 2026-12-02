@@ -391,7 +391,7 @@ function AnalyticsContent() {
         />
       )}
 
-      {tab === "portfolio" && <PortfolioTab data={portfolioDash} exportScope={exportScope} />}
+      {tab === "portfolio" && <PortfolioTab data={portfolioDash} projects={performanceDash?.projects ?? null} exportScope={exportScope} />}
 
       {tab === "projects" && <ProjectsTab data={performanceDash} exportScope={exportScope} />}
 

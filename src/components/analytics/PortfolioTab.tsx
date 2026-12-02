@@ -1,9 +1,11 @@
 import { useState } from "react";
-import type { PortfolioDashboard } from "../../types/dashboard";
+import type { PerformanceProjectRow, PortfolioDashboard } from "../../types/dashboard";
 import { SkeletonRows } from "../common/proto";
 import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
-import { SDG_COLORS } from "../../lib/projectOptions";
+import { SDG_COLORS, SDG_LABELS } from "../../lib/projectOptions";
+import { sdgGroups, sdgList } from "./drillDown";
 import { countAxis } from "./format";
+import { ProjectDrillDown } from "./ProjectDrillDown";
 import { ChartCard, EmptyChart, HBar } from "./ProtoCharts";
 import { useTip } from "./useTip";
 
@@ -27,8 +29,17 @@ function Meta({ left, right }: { left: string; right: string }) {
   );
 }
 
-export function PortfolioTab({ data, exportScope }: { data: PortfolioDashboard | null; exportScope: string }) {
+export function PortfolioTab({
+  data,
+  projects,
+  exportScope,
+}: {
+  data: PortfolioDashboard | null;
+  projects: PerformanceProjectRow[] | null;
+  exportScope: string;
+}) {
   const [page, setPage] = useState(0);
+  const [sdgKey, setSdgKey] = useState<string | null>(null);
   const { tip, handlers } = useTip<SegmentTip>();
   if (!data) return <SkeletonRows />;
 
@@ -38,6 +49,8 @@ export function PortfolioTab({ data, exportScope }: { data: PortfolioDashboard |
     .sort((a, b) => b.count - a.count || a.num - b.num);
   const sdgMax = Math.max(0, ...sdgs.map((s) => s.count));
   const sdgAllocations = sdgs.reduce((sum, s) => sum + s.count, 0);
+  const sdgDrill = projects ? sdgGroups(projects, sdgs.map((s) => s.num), SDG_LABELS) : [];
+  const sdgSelected = sdgDrill.find((g) => g.key === sdgKey) ?? null;
   const colleges = data.by_college;
   const axis = countAxis(Math.max(0, ...colleges.map((c) => c.total)));
   const known = new Set(STATUS_META.map(([key]) => key));
@@ -79,15 +92,39 @@ export function PortfolioTab({ data, exportScope }: { data: PortfolioDashboard |
           <>
             <div className="max-h-80 overflow-y-auto pr-1">
               {sdgs.map((s) => (
-                <HBar key={s.num} label={`SDG ${s.num}`} val={s.count} max={sdgMax} color={SDG_COLORS[s.num] ?? "#64748b"} valLabel={String(s.count)} />
+                <HBar
+                  key={s.num}
+                  label={`SDG ${s.num}`}
+                  val={s.count}
+                  max={sdgMax}
+                  color={SDG_COLORS[s.num] ?? "#64748b"}
+                  valLabel={String(s.count)}
+                  onClick={projects ? () => setSdgKey(sdgKey === String(s.num) ? null : String(s.num)) : undefined}
+                  selected={sdgKey === String(s.num)}
+                />
               ))}
             </div>
             <p className="text-xs mt-3" style={{ color: "#334155" }}>
               The top SDGs addressed by current projects are <strong>{sdgs.slice(0, 5).map((s) => `SDG ${s.num}`).join(", ")}</strong>.
+              {projects && <span style={{ color: "#94a3b8" }}> Click a bar to see its projects.</span>}
             </p>
           </>
         )}
       </ChartCard>
+
+      {sdgSelected && (
+        <ProjectDrillDown
+          noun="SDG"
+          selected={sdgSelected}
+          groups={sdgDrill}
+          allLabel="All SDGs"
+          exportTitle="Projects by SDG Alignment"
+          exportScope={exportScope}
+          formats={["xlsx", "pdf"]}
+          extra={{ head: "Aligned SDGs", cell: sdgList }}
+          onClose={() => setSdgKey(null)}
+        />
+      )}
 
       <ChartCard title="Projects by College">
         <Meta left="Compare college-level project totals, broken down by status. Unit: Number of Projects (Y-axis)" right={`${colleges.length} colleges · ${collegeProjects} projects`} />

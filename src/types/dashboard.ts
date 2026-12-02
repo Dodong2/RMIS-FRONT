@@ -86,6 +86,8 @@ export interface PerformanceProjectRow {
   outputs: number;
   approved: number;
   actual: number;
+  sdgs: number[];
+  rde_thrust: string;
 }
 
 export interface PerformanceScore {

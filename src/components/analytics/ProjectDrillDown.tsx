@@ -4,7 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import type { AnalyticsExportFormat } from "../../lib/reportsApi";
 import { ANALYTICS_EXPORT_ROLE_CODES } from "../../lib/roles";
 import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
-import { DRILL_HEAD, drillCells, drillSections, type DrillGroup } from "./drillDown";
+import { DRILL_HEAD, drillCells, drillSections, type DrillExtra, type DrillGroup } from "./drillDown";
 import { ChartCard, EmptyChart } from "./ProtoCharts";
 
 // Client Tasks 96-98: the projects behind one clicked bar, with an export of that bar or of every bar.
@@ -18,6 +18,7 @@ export function ProjectDrillDown({
   formats,
   onClose,
   className = "",
+  extra,
 }: {
   noun: string;
   selected: DrillGroup;
@@ -28,11 +29,12 @@ export function ProjectDrillDown({
   formats: AnalyticsExportFormat[];
   onClose: () => void;
   className?: string;
+  extra?: DrillExtra;
 }) {
   const { user } = useAuth();
   const canExport = ANALYTICS_EXPORT_ROLE_CODES.includes(user?.role?.code ?? "");
   const [all, setAll] = useState(false);
-  const sections = () => drillSections(all ? groups : [selected], noun);
+  const sections = () => drillSections(all ? groups : [selected], noun, extra);
   const title = all ? `${exportTitle} — ${allLabel}` : `${exportTitle} — ${selected.label}`;
   const toggle = (on: boolean) => ({ background: all === on ? "#0d2a5e" : "transparent", color: all === on ? "white" : "#64748b" });
 
@@ -66,7 +68,7 @@ export function ProjectDrillDown({
           <table className="w-full text-sm">
             <thead>
               <tr style={{ background: "#f0f4f8" }}>
-                {DRILL_HEAD.map((h) => (
+                {(extra ? [...DRILL_HEAD, extra.head] : DRILL_HEAD).map((h) => (
                   <th key={h} className="px-3 py-2 text-left text-xs font-bold uppercase tracking-wide" style={{ color: "#64748b" }}>{h}</th>
                 ))}
               </tr>
@@ -85,6 +87,7 @@ export function ProjectDrillDown({
                     <td className="px-3 py-2.5 text-xs max-w-[200px]" style={{ color: "#475569" }}>{college}</td>
                     <td className="px-3 py-2.5 text-xs" style={{ color: "#475569" }}>{leader}</td>
                     <td className="px-3 py-2.5 text-xs font-bold whitespace-nowrap" style={{ color: "#059669" }}>{completion}</td>
+                    {extra && <td className="px-3 py-2.5 text-xs" style={{ color: "#475569" }}>{extra.cell(r)}</td>}
                   </tr>
                 );
               })}
