@@ -208,7 +208,7 @@ automatically — most pages needed zero code changes for this pass.
   extension was available in that session for a real click-through).
   Client then manually browser-tested end-to-end 2026-09-23 against project
   Test-100 (RFA-3456-333) — all six tabs confirmed working.
-- Module 10 (Analytics and Institutional Reporting): **2026-12-02 (Task 95-B): every Analytics tab except Data Exports has a PDF/Word Export bar (`AnalyticsExportButton`, `ANALYTICS_EXPORT_ROLE_CODES` = system_admin/vprei/university_admin/crc_chair/riuh) — see "Last thing done".** **2026-11-16 (Task 64-D): Overview "Budget Allocation by Funding Type" (`budget_by_funding_type`) — see "Last thing done".** AnalyticsPage built
+- Module 10 (Analytics and Institutional Reporting): **2026-12-02 (Tasks 96-98): Overview Funding Type, Portfolio SDG and RDE Thrust bars are clickable → `ProjectDrillDown` (Project Name, Approved Budget, Campus, College, Project Leader, Completion Rate; SDG adds Aligned SDGs) with Selected/All export (Funding/SDG: Excel+PDF; RDE: Excel+PDF+Word); helpers in `components/analytics/drillDown.ts`; `HBar`/`CountBars` optional `onClick`/`onSelect` — see "Last thing done".** **2026-12-02 (Task 95-B): every Analytics tab except Data Exports has a PDF/Word Export bar (`AnalyticsExportButton`, `ANALYTICS_EXPORT_ROLE_CODES` = system_admin/vprei/university_admin/crc_chair/riuh) — see "Last thing done".** **2026-11-16 (Task 64-D): Overview "Budget Allocation by Funding Type" (`budget_by_funding_type`) — see "Last thing done".** AnalyticsPage built
   against the dashboard app — 7 tabs: Projects, Budget, Compliance, Outputs,
   REI Thrust Alignment, Planning Targets, and Data Exports. First use of
   shadcn's `chart` component in this repo (`npx shadcn add chart`, pulled in
@@ -279,7 +279,7 @@ automatically — most pages needed zero code changes for this pass.
   yet browser-tested by the client — the real project currently has no
   disbursement history, so a first click-through will hit the
   insufficient-data path, not the chart, until real disbursements exist.
-- Module 12 (Decision Support System): **2026-12-02 (Task 95-C): PDF/Word Export bar per inner tab (Rankings & Scores, Indicators & Weights, Decision Records) — see "Last thing done".** **2026-11-18 (Task 78-A): Weight (%) — DSS-02 in Define Indicator / Edit Weight / Formula (saved to the model), "weights total X/100", "Weights changed since this run".** **2026-11-18 (Task 77-A): formula box examples + clearer symbol rules.** **2026-11-18 (Task 76): EDIT checkbox for the scoring formula (DSS-01) + Edit Formula on cards, Assign Weights — DSS-02 panel (1-60%, sum 100), run weights from `weights_snapshot`, "Old relative scale" label, access = system_admin/vprei/university_admin/crc_chair (`DSS_VIEW_ROLE_CODES`) — see "Last thing done"; the AHP-only/min-max notes below are history.** DecisionSupportPage built against the
+- Module 12 (Decision Support System): **2026-12-02 (Task 99): Rankings & Scores "Full Ranking Summary" export (Excel/PDF/Word) from the selected run's saved scores (`src/lib/dssRankingSummary.ts`) — see "Last thing done".** **2026-12-02 (Task 95-C): PDF/Word Export bar per inner tab (Rankings & Scores, Indicators & Weights, Decision Records) — see "Last thing done".** **2026-11-18 (Task 78-A): Weight (%) — DSS-02 in Define Indicator / Edit Weight / Formula (saved to the model), "weights total X/100", "Weights changed since this run".** **2026-11-18 (Task 77-A): formula box examples + clearer symbol rules.** **2026-11-18 (Task 76): EDIT checkbox for the scoring formula (DSS-01) + Edit Formula on cards, Assign Weights — DSS-02 panel (1-60%, sum 100), run weights from `weights_snapshot`, "Old relative scale" label, access = system_admin/vprei/university_admin/crc_chair (`DSS_VIEW_ROLE_CODES`) — see "Last thing done"; the AHP-only/min-max notes below are history.** DecisionSupportPage built against the
   decision_support app — 3 pill tabs: Criteria, AHP Weighting, and Funding
   Recommendations. This module has no Manual precedent (docx-spec only), so
   the default criteria set (output volume, compliance completeness, budget
@@ -681,11 +681,16 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-12-02, version-only commit `a2f3f14` (v2026.12.02.1619) on `main`, NOT pushed, for be `057bd89` (empty unused `projects/` placeholder removed). No frontend code changed, no screen changed.
-- Before that, same day: perf T3 (fe `edf8e62`, v2026.12.02.1354) and client Task 95 (Analytics/Procurement Analytics/DSS/Budget Forecasting/Risk Management PDF/Word export, fe `a592e2d`..`51006a8`) are pushed; see memory `task-95-analytics-export-2026-12-02`. Known limits: 2000 rows / 20 columns per export file; `de4df1a` commit message says "2026.12.02.xxxx" (files are right).
+2026-12-02, client Tasks 96-99 on `main`, NOT pushed (memory `tasks-96-99-2026-12-02`; references `dss/client1.png`..`client4.png`):
+- 96 `13b6a60` (v2026.12.02.1646): Overview Budget Allocation by Funding Type bar → drill-down; list = performance rows with that `funding_type` and `approved > 0` (adds up to the bar). New shared `ProjectDrillDown` + `drillDown.ts`; `AnalyticsExportButton` gets `formats` (default PDF/Word) and later `label`; `AnalyticsExportFormat` adds `xlsx` (backend `a36cf2b`).
+- 97 `ce7fd9f` (v2026.12.02.1650): Portfolio SDG bar → drill-down from `row.sdgs` (backend `093ca4a`); "Aligned SDGs" column; `PortfolioTab` takes `projects` (performance rows) from AnalyticsPage.
+- 98 `15695cf` (v2026.12.02.1652): RDE Thrust bar → drill-down from `row.rde_thrust`, Excel/PDF/Word, one table per thrust in bar order.
+- 99 `d8ba2a3` (v2026.12.02.1657): DSS Rankings & Scores "Full Ranking Summary" bar: `fullRankingSummary()` over `activeRec.scores` (all scores of the run, nothing recomputed), two tables (ranking + indicator scores). Grade = page's `scoreToGrade` bands. Projects outside the user's list (CRC/CRD, other campus) show "Project #id" and "—".
+- Defaults (client notes, no questions): Completion Rate = `physical_pct` (milestones done/total); export only for `ANALYTICS_EXPORT_ROLE_CODES`, list visible to anyone on the page.
+- Tests: vitest 212/212 (new `drillDown.test.ts` 6, `dssRankingSummary.test.ts` 2), `npx tsc -b` OK, `npm run build` OK. `eslint .` has 5 old errors (`@/components/ui/badge.tsx`, `button.tsx`, `src/context/AuthContext.tsx`), not from this batch. Browser not tested. Test guide 16Z-CM..CP.
 
 ## Next thing to do in this repo
-1. Carl: push fe `a2f3f14` + this handover, and be `057bd89` (Netlify 2026.12.02.1619).
-2. Browser-test 16Z-CL (each role's status/risk screens unchanged, no error toast), 16Z-CH..CK (exports), plus pending 16Z-CF/CG, 16Z-CB..CE, 16Z-BT..CA.
-3. Open: backend `scope_tasks` unscoped for some roles (backlog); bell items have no read state; "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
-4. Every task goes through `dss/CLAUDE.md`, bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
+1. Carl: push be `a36cf2b` + `093ca4a` first and redeploy, then fe `13b6a60`..`d8ba2a3` + this handover (Netlify 2026.12.02.1657).
+2. Browser-test 16Z-CM..CP, plus 16Z-CL, 16Z-CH..CK and pending 16Z-CF/CG, 16Z-CB..CE, 16Z-BT..CA.
+3. Open: export limit 20 columns (DSS up to 18 indicators); Analytics page still uses useState/useEffect, not TanStack Query; backend `scope_tasks` unscoped for some roles; bell items have no read state; "Work Plans" back from Milestone Management; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
+4. Every task goes through `dss/CLAUDE.md` (pasted client task notes: implement with defaults, no questions), bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
