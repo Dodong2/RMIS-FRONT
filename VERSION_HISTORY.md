@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1926**
+**Latest version: 2026.12.02.1947**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1947
+
+- **Date and time:** 2026-12-02 19:47 (Asia/Manila)
+- **Category:** Feature (backend)
+- **Summary:** Registration documents (Approve Proposal, NTP, Proposal Form, MOA) become Approved when the LIB is certified and the project is Active (client option B). Reports and other uploads stay manual review.
+- **Affected modules:** Documents, LIB / Budget certification
+- **Notes:** Backend Task 106 (rmis-backend 6d16cb7). Needs migrate document_management (0008 approves the documents of the projects already Active). No frontend code change.
 
 ### 2026.12.02.1926
 
