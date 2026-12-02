@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1842**
+**Latest version: 2026.12.02.1901**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1901
+
+- **Date and time:** 2026-12-02 19:01 (Asia/Manila)
+- **Category:** Access scope (backend)
+- **Summary:** RIUH sees a project when its College Unit matches the Project Leader's College Unit OR the project's College (client answer C to Task 93-A).
+- **Affected modules:** Every RIUH page that lists projects (Projects, Dashboard, Tasks, Outputs, Monitoring, Progress Reports, Milestone Management, Budget, Documents); Work Plan change e-mail
+- **Notes:** Backend-only (rmis-backend Task 102). No migration. Current data unchanged (RIUH 439 = 9 projects, 440 = 0). Version-only frontend commit.
 
 ### 2026.12.02.1842
 
