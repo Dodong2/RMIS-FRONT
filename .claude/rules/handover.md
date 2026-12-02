@@ -681,8 +681,8 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-12-02, client Task 95 (Analytics export PDF/Word for RIUH and up) on `main`, NOT pushed. Memory note: `task-95-analytics-export-2026-12-02`. Commits: `a592e2d` + `225976f` (95-A version; a592e2d emptied `src/version.ts` by a script bug, 225976f restored it), `de4df1a` (95-B), `69d1760` (95-C), `51006a8` (95-D, v2026.12.02.1240).
-- Backend 95-A (be `9355883`): `POST reports/analytics-export/` renders the page's tables; needs migrations accounts 0041 + reports 0006. Before migrate the button gives a 403 error toast.
+2026-12-02, client Task 95 (Analytics export PDF/Word for RIUH and up) on `main`, pushed by Carl 2026-12-02; backend migrations accounts 0041 + reports 0006 applied (showmigrations checked). Memory note: `task-95-analytics-export-2026-12-02`. Commits: `a592e2d` + `225976f` (95-A version; a592e2d emptied `src/version.ts` by a script bug, 225976f restored it), `de4df1a` (95-B), `69d1760` (95-C), `51006a8` (95-D, v2026.12.02.1240).
+- Backend 95-A (be `9355883`): `POST reports/analytics-export/` renders the page's tables; migrations accounts 0041 + reports 0006 applied.
 - `src/components/reports/AnalyticsExportButton.tsx` (title, scope, `sections()` builder; PDF + Word; shows only for `ANALYTICS_EXPORT_ROLE_CODES`). `reportsApi.exportAnalytics` + `analyticsPayload` (PDF swaps the peso sign for "PHP ", the backend font has no glyph; Word keeps it); `downloadReport` now shares `saveDownload`.
 - 95-B: Analytics tabs Overview, Portfolio, Projects, Budget, Outputs, Budget Forecast, Decision Support, Compliance, RDE Thrust, Planning Targets (not Data Exports). Scope = Campus · College filter (Planning: year).
 - 95-C: Procurement Analytics (`ProcurementAnalytics`, scope = campus + filters), DecisionSupportPage per inner tab (incl. score breakdown, domain radar via new `domainAverages`, sensitivity if analyzed), BudgetForecastPage per tab (`runFigures`, `cumulAt`, `comparisonItems`, `utilRows` shared by screen and export).
@@ -690,7 +690,7 @@ pattern is pre-clone.
 - Every tab builds its tables from the values it already shows; no new query, no figure changed. Tests: new `src/lib/analyticsExport.test.ts` (4); vitest 204/204, tsc -b, eslint, build OK. Browser not tested. Test guide 16Z-CH..16Z-CK.
 
 ## Next thing to do in this repo
-1. Carl: `./venv/bin/python manage.py migrate` in rmis-backend (accounts 0041, reports 0006), `scripts/permission_parity.py` = 0, push be `9355883`, redeploy backend (check the container swapped), then push fe `a592e2d..51006a8` + this handover (Netlify 2026.12.02.1240).
+1. Carl: push this handover; confirm the backend container swapped and Netlify shows 2026.12.02.1240; optionally run `scripts/permission_parity.py` (expect 0).
 2. Browser-test 16Z-CH..CK (each page, PDF and Word, numbers vs screen; denied roles see no bar), plus pending 16Z-CF/CG, 16Z-CB..CE, 16Z-BT..CA.
 3. Known limits: one export file max 2000 rows (big unfiltered Procurement Analytics -> 400 toast, use filters) and 20 columns (DSS model with more than 17 indicators breaks the Score Comparison table). `de4df1a` commit message says "2026.12.02.xxxx" (files are right).
 4. Open: `monitoring/status/<id>/` unscoped on the backend (perf T3 backlog); bell items have no read state; "Work Plans" back from a project opened via Milestone Management returns to the Work Plan tab; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
