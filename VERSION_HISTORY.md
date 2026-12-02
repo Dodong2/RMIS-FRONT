@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1354**
+**Latest version: 2026.12.02.1619**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1619
+
+- **Date and time:** 2026-12-02 16:19 (Asia/Manila)
+- **Category:** Cleanup (backend)
+- **Summary:** Removed the empty, unused `projects/` placeholder folder from the backend. No feature, screen or data changed; the real projects app is `research_projects`.
+- **Affected modules:** None (code cleanup)
+- **Notes:** rmis-backend 057bd89. No migration. Version-only frontend commit.
 
 ### 2026.12.02.1354
 
