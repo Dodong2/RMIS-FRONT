@@ -5,7 +5,7 @@ import { researchApi } from "../lib/researchApi";
 import { riskApi } from "../lib/riskApi";
 import { notify } from "../lib/notify";
 import { personName } from "../lib/roles";
-import { ALERT_ROUTING, CAT_META, FLAG_LABELS, FLAG_ORDER, LEVEL_META, STATUS_META } from "../lib/riskMeta";
+import { ALERT_ROUTING, CAT_META, FLAG_LABELS, FLAG_ORDER, IMP_LABELS, LEVEL_META, LH_LABELS, STATUS_META } from "../lib/riskMeta";
 import type { ProjectAssignment } from "../types/personnel";
 import type { ProjectRisk, RiskCategory, RiskDashboard, RiskLevel, RiskRegisterStatus } from "../types/risk";
 import type { Project } from "../types/research";
@@ -13,6 +13,7 @@ import { ProtectedRoute } from "../components/ProtectedRoute";
 import { AppShell } from "../components/layout/AppShell";
 import { NoActualData } from "../components/common/NoActualData";
 import { SkeletonRows } from "../components/common/proto";
+import { AnalyticsExportButton } from "../components/reports/AnalyticsExportButton";
 import { EarlyWarningPanel } from "../components/risks/EarlyWarning";
 import { CatChip, IdentifyRiskModal, LevelBadge, RiskCard, RiskDetailModal, RiskHeatMap, StatusBadge, UpdateRiskModal } from "../components/risks/RiskParts";
 import { useAuth } from "../context/AuthContext";
@@ -134,6 +135,7 @@ function RisksContent() {
   const active = all.filter((r) => r.status !== "closed");
   const riskProjects = [...new Set(visible.map((r) => r.project))];
   const activeProjects = [...new Set(active.map((r) => r.project))];
+  const mitigationGroups = activeProjects.map((pid) => ({ pid, risks: active.filter((r) => r.project === pid).sort((a, b) => b.score - a.score) }));
 
   const alerts = useMemo(() => {
     const list: Alert[] = [];
@@ -160,6 +162,77 @@ function RisksContent() {
     { label: "Mitigating", val: all.filter((r) => r.status === "mitigating").length, color: "#0891b2", bg: "#e0f2fe" },
     { label: "Flagged Projects", val: dashboard ? dashboard.flagged_projects.length : "—", color: "#ea580c", bg: "#ffedd5" },
   ];
+
+  const cut = (text: string) => text.slice(0, 2000);
+  const exportTitle = `Risk Management — ${{ register: "Risk Register", heatmap: "Heat Map", mitigation: "Mitigation Plan", flags: "Early-Warning Flags", alerts: "Alert Inbox" }[tab]}`;
+  const exportScope =
+    tab === "register"
+      ? [
+          filterProject === "all" ? "All projects" : projectLabel(filterProject),
+          filterLevel === "all" ? "All levels" : LEVEL_META[filterLevel].label,
+          filterStatus === "all" ? "All statuses" : STATUS_META[filterStatus].label,
+          filterCat === "all" ? "All categories" : CAT_META[filterCat].label,
+        ].join(" · ")
+      : tab === "heatmap"
+        ? `${heatProject === "all" ? "All projects" : projectLabel(heatProject)} · active risks (closed excluded)`
+        : tab === "mitigation"
+          ? "Active risks, highest score first"
+          : alertScope === "mine"
+            ? "Alerts for my role"
+            : "All alerts";
+  const exportSections = () => {
+    if (tab === "heatmap") {
+      return [
+        {
+          heading: "Risk Heat Map (Likelihood x Impact)",
+          head: ["Likelihood / Impact", ...[1, 2, 3, 4, 5].map((i) => `${i} ${IMP_LABELS[i]}`)],
+          body: heatRisks.length
+            ? [5, 4, 3, 2, 1].map((l) => [
+                `${l} ${LH_LABELS[l]}`,
+                ...[1, 2, 3, 4, 5].map((i) => {
+                  const cell = heatRisks.filter((r) => r.likelihood === l && r.impact === i);
+                  return cell.length ? `${cell.length} (${cell.map((r) => `R-${r.id}`).join(", ")})` : "";
+                }),
+              ])
+            : [],
+        },
+        { heading: "Active Risks by Category", head: ["Category", "Risks"], body: heatRisks.length ? (Object.keys(CAT_META) as RiskCategory[]).map((k) => [CAT_META[k].label, heatRisks.filter((r) => r.category === k).length]) : [] },
+        {
+          heading: "Active Risks by Level",
+          head: ["Level", "Score Range", "Risks", "Required Response"],
+          body: heatRisks.length ? (["critical", "high", "medium", "low"] as RiskLevel[]).map((k) => [LEVEL_META[k].label, LEVEL_META[k].range, heatRisks.filter((r) => r.level === k).length, LEVEL_META[k].action]) : [],
+        },
+      ];
+    }
+    if (tab === "mitigation") {
+      return [
+        {
+          heading: "Risk Mitigation Plans",
+          head: ["Project", "ID", "Level", "Score", "Risk", "Status", "Mitigation Actions", "Required Response", "Owner", "Last Updated"],
+          body: mitigationGroups.flatMap(({ pid, risks: list }) =>
+            list.map((r) => [projectLabel(pid), `R-${r.id}`, LEVEL_META[r.level].label, r.score, cut(r.description), STATUS_META[r.status].label, cut(r.mitigation || "Not yet defined."), LEVEL_META[r.level].action, nameOf(r.owner), fmtDate(r.updated_at)]),
+          ),
+        },
+      ];
+    }
+    if (tab === "alerts") {
+      return [
+        {
+          heading: "Alert Inbox",
+          head: ["Level", "Score", "Project", "Source", "Alert", "Action", "Routed To"],
+          body: shownAlerts.map((a) => [LEVEL_META[a.level].label, a.score, projectLabel(a.projectId), a.source, cut(a.title), a.detail, ALERT_ROUTING[a.level].to]),
+        },
+      ];
+    }
+    return [
+      { heading: "Summary", head: ["Metric", "Count"], body: kpis.map((k) => [k.label, k.val]) },
+      {
+        heading: "Risk Register",
+        head: ["ID", "Project", "Risk", "Category", "Likelihood", "Impact", "Score", "Level", "Owner", "Status", "Mitigation", "Updated"],
+        body: visible.map((r) => [`R-${r.id}`, projectLabel(r.project), cut(r.description), CAT_META[r.category].label, r.likelihood, r.impact, r.score, LEVEL_META[r.level].label, nameOf(r.owner), STATUS_META[r.status].label, r.mitigation ? "Defined" : "Not defined", fmtDate(r.updated_at)]),
+      },
+    ];
+  };
 
   const tabs: [Tab, string, number | null][] = [
     ["register", "Risk Register", all.length],
@@ -200,6 +273,11 @@ function RisksContent() {
         </div>
 
         <div className="p-5">
+          {tab !== "flags" && (
+            <div className="mb-4">
+              <AnalyticsExportButton title={exportTitle} scope={exportScope} sections={exportSections} />
+            </div>
+          )}
           {tab === "register" && (
             <div className="space-y-4">
               <div className="flex flex-wrap gap-3">
@@ -325,8 +403,7 @@ function RisksContent() {
             <div className="space-y-4">
               <p className="text-xs font-bold uppercase tracking-wide" style={{ color: "#94a3b8" }}>Risk Mitigation Plans · active risks, highest score first</p>
               {activeProjects.length === 0 && <NoActualData message="No active risks in the register." />}
-              {activeProjects.map((pid) => {
-                const projRisks = active.filter((r) => r.project === pid).sort((a, b) => b.score - a.score);
+              {mitigationGroups.map(({ pid, risks: projRisks }) => {
                 return (
                   <div key={pid} className="rounded-2xl overflow-hidden" style={{ border: "1px solid #e2e8f0" }}>
                     <div className="px-4 py-3" style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0" }}>

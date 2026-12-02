@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1234**
+**Latest version: 2026.12.02.1240**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1240
+
+- **Date and time:** 2026-12-02 12:40 (Asia/Manila)
+- **Category:** New feature (frontend)
+- **Summary:** Risk Management has the same Export bar with PDF and Word on every tab: Risk Register, Heat Map (likelihood x impact grid as a table), Mitigation Plan, Early-Warning Flags (Institution Overview or Project Risk Status) and Alert Inbox. One file per tab, scope = the tab's filters. Shown to System Admin, VP for REI, University Administration, CRC/CRD and RIUH; Project Leader does not see it.
+- **Affected modules:** Risk Management
+- **Notes:** Task 95-D (2026-12-02), last task of the Task 95 batch. Same 95-A endpoint (needs migrations accounts 0041 and reports 0006). Screen figures and actions unchanged.
 
 ### 2026.12.02.1234
 

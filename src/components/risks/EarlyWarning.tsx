@@ -8,6 +8,7 @@ import type { Project } from "../../types/research";
 import { NoActualData } from "../common/NoActualData";
 import { SkeletonRows, TableHead } from "../common/proto";
 import { LevelBadge } from "./RiskParts";
+import { AnalyticsExportButton } from "../reports/AnalyticsExportButton";
 import { useFundingTypes } from "../../lib/fundingTypes";
 
 
@@ -92,6 +93,55 @@ export function EarlyWarningPanel({ projects }: { projects: Project[] }) {
   const [status, setStatus] = useState<ProjectRiskStatus | null>(null);
 
   const campuses = [...new Set(projects.map((p) => p.campus).filter(Boolean))].sort();
+  const raisedFlags = (s: ProjectRiskStatus) => FLAG_ORDER.filter((k) => s.flags[k].flagged).map((k) => `${FLAG_LABELS[k]} (${s.flags[k].score})`).join("; ") || "No flags";
+  const project = projects.find((p) => p.id === projectId);
+  const shownStatus = status && status.project === projectId ? status : null;
+
+  const exportScope =
+    view === "overview"
+      ? [filters.campus || "All campuses", filters.funding_type ? fundingTypes.label(filters.funding_type) : "All funding types"].join(" · ")
+      : project
+        ? `${project.project_code} — ${project.title}`
+        : "No project";
+  const exportSections = () =>
+    view === "overview"
+      ? [
+          {
+            heading: "Summary",
+            head: ["Item", "Projects"],
+            body: dashboard ? [["Active Projects", dashboard.total_projects], ...(["low", "medium", "high", "critical"] as RiskLevel[]).map((k) => [`${LEVEL_META[k].label} Risk`, dashboard.by_risk_level[k]])] : [],
+          },
+          {
+            heading: "Flagged Projects",
+            head: ["NTP", "Title", "Score", "Level", "Raised Flags", "Recommended Action"],
+            body: (dashboard?.flagged_projects ?? []).map((p) => [p.project_code, projects.find((x) => x.id === p.project)?.title ?? "", p.risk_score, LEVEL_META[p.risk_level].label, raisedFlags(p), p.recommended_action]),
+          },
+        ]
+      : [
+          {
+            heading: "Project Risk Status",
+            head: ["Item", "Value"],
+            body: shownStatus
+              ? [
+                  ["Highest flag score", `${shownStatus.risk_score}/25`],
+                  ["Level", LEVEL_META[shownStatus.risk_level].label],
+                  ["Recommended action", shownStatus.recommended_action],
+                  ["Flags raised", shownStatus.flagged_count],
+                  ["Open register risks", shownStatus.open_register_risks],
+                ]
+              : [],
+          },
+          {
+            heading: "Early-Warning Flags",
+            head: ["Flag", "Raised", "Likelihood", "Impact", "Score", "Detail"],
+            body: shownStatus
+              ? FLAG_ORDER.map((k) => {
+                  const f = shownStatus.flags[k];
+                  return [FLAG_LABELS[k], f.flagged ? "Yes" : "Clear", f.flagged ? f.likelihood : "—", f.flagged ? f.impact : "—", f.flagged ? f.score : "—", flagDetail(k, shownStatus.flags)];
+                })
+              : [],
+          },
+        ];
 
   useEffect(() => {
     let alive = true;
@@ -122,6 +172,13 @@ export function EarlyWarningPanel({ projects }: { projects: Project[] }) {
 
   return (
     <div className="space-y-4">
+      {(view === "overview" ? dashboard : shownStatus) && (
+        <AnalyticsExportButton
+          title={`Risk Management — ${view === "overview" ? "Early-Warning Flags" : "Project Risk Status"}`}
+          scope={exportScope}
+          sections={exportSections}
+        />
+      )}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-xs" style={{ color: "#64748b" }}>
           Computed live from reports, budget, milestones, personnel, procurement and forecasts. Each trigger is scored Likelihood × Impact on the 5×5 scale.
