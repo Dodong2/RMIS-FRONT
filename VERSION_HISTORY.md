@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1657**
+**Latest version: 2026.12.02.1815**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1815
+
+- **Date and time:** 2026-12-02 18:15 (Asia/Manila)
+- **Category:** Security fix (backend)
+- **Summary:** Personnel & Tasks now lists only the tasks of the projects a user can see, like the project list and the Dashboard, plus any task assigned to that user. Project Leaders see their own projects' tasks; CRC/CRD and Procurement their campus; Finance the projects whose LIB reached them. A task of another project opens as not found.
+- **Affected modules:** Personnel & Tasks (task list, task detail, Work Log)
+- **Notes:** Task 100, rmis-backend f85be1b. No migration. Version-only frontend commit. System Admin, VP for REI, University Administration, RIUH and Project Staff unchanged.
 
 ### 2026.12.02.1657
 
