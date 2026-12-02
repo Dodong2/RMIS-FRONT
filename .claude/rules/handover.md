@@ -681,7 +681,7 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-12-02, client Tasks 96-99 on `main`, NOT pushed (memory `tasks-96-99-2026-12-02`; references `dss/client1.png`..`client4.png`):
+2026-12-02, client Tasks 96-99 on `main`, pushed by Carl (memory `tasks-96-99-2026-12-02`; references `dss/client1.png`..`client4.png`):
 - 96 `13b6a60` (v2026.12.02.1646): Overview Budget Allocation by Funding Type bar → drill-down; list = performance rows with that `funding_type` and `approved > 0` (adds up to the bar). New shared `ProjectDrillDown` + `drillDown.ts`; `AnalyticsExportButton` gets `formats` (default PDF/Word) and later `label`; `AnalyticsExportFormat` adds `xlsx` (backend `a36cf2b`).
 - 97 `ce7fd9f` (v2026.12.02.1650): Portfolio SDG bar → drill-down from `row.sdgs` (backend `093ca4a`); "Aligned SDGs" column; `PortfolioTab` takes `projects` (performance rows) from AnalyticsPage.
 - 98 `15695cf` (v2026.12.02.1652): RDE Thrust bar → drill-down from `row.rde_thrust`, Excel/PDF/Word, one table per thrust in bar order.
@@ -690,7 +690,7 @@ pattern is pre-clone.
 - Tests: vitest 212/212 (new `drillDown.test.ts` 6, `dssRankingSummary.test.ts` 2), `npx tsc -b` OK, `npm run build` OK. `eslint .` has 5 old errors (`@/components/ui/badge.tsx`, `button.tsx`, `src/context/AuthContext.tsx`), not from this batch. Browser not tested. Test guide 16Z-CM..CP.
 
 ## Next thing to do in this repo
-1. Carl: push be `a36cf2b` + `093ca4a` first and redeploy, then fe `13b6a60`..`d8ba2a3` + this handover (Netlify 2026.12.02.1657).
+1. Carl: push this handover; redeploy the backend if not done yet (be `a36cf2b` + `093ca4a` are pushed; Excel and the drill-downs need them). Netlify shows 2026.12.02.1657.
 2. Browser-test 16Z-CM..CP, plus 16Z-CL, 16Z-CH..CK and pending 16Z-CF/CG, 16Z-CB..CE, 16Z-BT..CA.
 3. Open: export limit 20 columns (DSS up to 18 indicators); Analytics page still uses useState/useEffect, not TanStack Query; backend `scope_tasks` unscoped for some roles; bell items have no read state; "Work Plans" back from Milestone Management; Documents "Pending Review" badge question; only one RIUH account (439); client confirms "leader's College Unit" (93-A).
 4. Every task goes through `dss/CLAUDE.md` (pasted client task notes: implement with defaults, no questions), bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
