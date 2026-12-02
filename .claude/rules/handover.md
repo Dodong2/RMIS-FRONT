@@ -145,7 +145,7 @@ automatically — most pages needed zero code changes for this pass.
   backend bug (`AIUseDeclarationSerializer` didn't mark `declared_by` read-only,
   unlike every sibling serializer in that file) — fixed in rmis-backend
   (compliance/serializers.py) and re-verified working.
-- Module 7 (Documents): DocumentsPage built against document_management —
+- Module 7 (Documents): **2026-12-02 (Task 106, backend only): registration documents (Approve Proposal, NTP, Proposal Form, MOA) become Approved when the LIB is certified; the Pending Review badge/KPI drops, no frontend change — see "Last thing done".** DocumentsPage built against document_management —
   project selector, upload form (any authenticated user, no role gate — matches
   backend's `IsAuthenticated`-only permission on the list/create view),
   current-vs-all-versions toggle, Download (fetches the detail endpoint for a
@@ -681,16 +681,15 @@ pattern is pre-clone.
   pre-check, so the form just surfaces whatever error message the backend returns.
 
 ## Last thing done in this repo
-2026-12-02 (evening), Tasks 100-105 on `main` (memory `task-101-103-2026-12-02`, `task-100-task-scope-2026-12-02`):
-- Version-only commits for backend tasks: `c5173a3` (100, tasks follow visible_projects), `f1f0e8f` (101, project list speed), `c19570d` (102, RIUH College = leader's OR project's). 100/101 pushed; 102 not.
-- 103 `385fb2d` (v2026.12.02.1914): bell "seen" state. `src/lib/bellSeen.ts` keys every item (`risk:<project>:<level>`, `ms:<milestone>`, `lib<id>:<status>`, `pr<id>:<status>`, pending counts in the aggregate keys) and keeps the keys seen at the last open in localStorage `rmis.bell.seen.<userId>`. Red dot only for unseen items; opening shows a New tag + "N new · total" and marks all seen. List content unchanged. Per browser only (no backend); risk alerts have no timestamps, hence keys.
-- 104 `a00f0e3` (v2026.12.02.1922): Milestone Management → Open Work Plan → "‹ Work Plans" returns to Milestone Management with the leader and project picked (`openWorkPlanParams`/`backFromWorkPlanParams` in `src/lib/workplan.ts`, URL params `leader` + `pick`). From the Work Plan tab it still returns to the list; browser Back unchanged.
-- 105 `5fa1fa0` (v2026.12.02.1926): DSS Full Ranking Summary splits the indicator table per 10 indicators ("part i of n", Rank + NTP each), so models over 18 indicators export; 10 or fewer unchanged.
-- Tests: vitest 218/218, `npx tsc -b` OK, `npm run build` OK, eslint clean on changed files (the 5 old errors in ui/badge, ui/button, AuthContext remain). vitest runs in node (no jsdom): stub `window` in tests. Browser not tested. Test guide 16Z-CQ..CV.
+2026-12-02 (evening), Tasks 100-106 on `main` (memory `task-101-103-2026-12-02`, `task-100-task-scope-2026-12-02`):
+- Version-only commits for backend tasks: `c5173a3` (100), `f1f0e8f` (101), `c19570d` (102), `2e12700` (106, v2026.12.02.1947: registration documents Approved when the project becomes Active, client option B; backend `6d16cb7` + migration document_management 0008).
+- 103 `385fb2d`: bell "seen" state (`src/lib/bellSeen.ts`, localStorage `rmis.bell.seen.<userId>`, keys per item/status; red dot only for unseen, New tag + "N new · total"). Per browser only.
+- 104 `a00f0e3`: Milestone Management → Open Work Plan → "‹ Work Plans" returns to Milestone Management with leader + project picked (`openWorkPlanParams`/`backFromWorkPlanParams` in `src/lib/workplan.ts`).
+- 105 `5fa1fa0`: DSS Full Ranking Summary splits the indicator table per 10 indicators ("part i of n"), so models over 18 indicators export.
+- 100-105 pushed; `2e12700` and this handover not yet. Tests (103-105): vitest 218/218, `npx tsc -b` OK, build OK. vitest runs in node (no jsdom): stub `window` in tests. Browser not tested. Test guide 16Z-CQ..CW.
 
 ## Next thing to do in this repo
-1. Carl: push `385fb2d`, `a00f0e3`, `5fa1fa0` (+ this handover) and backend `c7ba2e6`; redeploy the backend (Tasks 96-102). Netlify should show 2026.12.02.1926.
-2. Browser-test 16Z-CT (bell), 16Z-CU (Milestone Management back), 16Z-CV (DSS export), 16Z-CQ..CS (backend scope/speed), plus 16Z-CM..CP and the older pending cases.
-3. Waiting for the client: Documents "Pending Review" badge (62/63 documents pending; options A manual RIUH review / B registration docs Approved when the project is Active, recommended / C drop the review status).
-4. Open: bell seen state is per browser (a backend field would sync devices, separate task); Analytics page still useState/useEffect, not TanStack Query; only one RIUH account (439) with data.
-5. Every task goes through `dss/CLAUDE.md` (pasted client task notes: implement with defaults, no questions; backlog/visibility changes: plan + GO), bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
+1. Carl: push `2e12700` + this handover and backend `6d16cb7`; run `migrate document_management`; redeploy the backend (Tasks 96-102 + 106). Netlify should show 2026.12.02.1947.
+2. Browser-test 16Z-CW (Documents Pending Review after migrate), 16Z-CT (bell), 16Z-CU (Milestone Management back), 16Z-CV (DSS export), 16Z-CQ..CS, plus 16Z-CM..CP and the older pending cases.
+3. Open: bell seen state is per browser (a backend field would sync devices, separate task); Analytics page still useState/useEffect, not TanStack Query; only one RIUH account (439) with data. No open client questions from this batch.
+4. Every task goes through `dss/CLAUDE.md` (pasted client task notes: implement with defaults, no questions; backlog/visibility changes: plan + GO), bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
