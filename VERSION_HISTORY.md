@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.01.2201**
+**Latest version: 2026.12.02.1148**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1148
+
+- **Date and time:** 2026-12-02 11:48 (Asia/Manila)
+- **Category:** New feature (backend)
+- **Summary:** New backend endpoint that turns the tables of one Analytics tab into a PDF or Word file, for System Admin, VP for REI, University Administration, CRC/CRD and RIUH. Each export is recorded in the generated-report log. The Export buttons on the pages come in the next tasks (95-B to 95-D).
+- **Affected modules:** Reports and Data Export, Analytics (export), Roles and permissions (new permission `analytics.export`)
+- **Notes:** Task 95-A (2026-12-02), rmis-backend 9355883. Needs migrations accounts 0041 and reports 0006 on the shared database; until then the endpoint answers 403. No change to any dashboard figure or existing report.
 
 ### 2026.12.01.2201
 
