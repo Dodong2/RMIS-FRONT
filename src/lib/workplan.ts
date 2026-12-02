@@ -76,3 +76,18 @@ export function projectsByLeader<P extends LedProject>(projects: P[], q: string)
   }
   return [...groups.values()].sort((a, b) => nameOf(a.leader).localeCompare(nameOf(b.leader)));
 }
+
+export function openWorkPlanParams(params: URLSearchParams, project: number, leader: number | null) {
+  const next = new URLSearchParams(params);
+  next.set("project", String(project));
+  if (leader !== null) next.set("leader", String(leader));
+  return next;
+}
+
+export function backFromWorkPlanParams(params: URLSearchParams) {
+  if (params.get("tab") !== "milestones") return new URLSearchParams();
+  const next = new URLSearchParams(params);
+  next.set("pick", next.get("project") ?? "");
+  next.delete("project");
+  return next;
+}

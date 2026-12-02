@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityTaskCompletion, ganttQuarters, milestoneProgress, projectsByLeader } from "./workplan";
+import { activityTaskCompletion, ganttQuarters, milestoneProgress, projectsByLeader, backFromWorkPlanParams, openWorkPlanParams } from "./workplan";
 import type { TaskStatus } from "../types/personnel";
 
 const task = (assignee: number, status: TaskStatus, milestone: number | null = 1) => ({ assignee, status, milestone });
@@ -88,5 +88,17 @@ describe("projectsByLeader (Milestone Management, client Task 92)", () => {
   it("search matches the project title or NTP and drops leaders with no match", () => {
     expect(projectsByLeader(list, "hydro").map((x) => [x.leader.id, x.projects.map((p) => p.id)])).toEqual([[1, [12]]]);
     expect(projectsByLeader(list, "sin-10")[0].projects.map((p) => p.id)).toEqual([10]);
+  });
+});
+
+describe("Work Plans back from Milestone Management (Task 104)", () => {
+  it("returns to Milestone Management with the leader and the opened project picked", () => {
+    const opened = openWorkPlanParams(new URLSearchParams("tab=milestones&status=pending"), 42, 7);
+    expect(opened.toString()).toBe("tab=milestones&status=pending&project=42&leader=7");
+    expect(backFromWorkPlanParams(opened).toString()).toBe("tab=milestones&status=pending&leader=7&pick=42");
+  });
+
+  it("still returns to the Work Plan list when opened from there", () => {
+    expect(backFromWorkPlanParams(new URLSearchParams("project=42")).toString()).toBe("");
   });
 });

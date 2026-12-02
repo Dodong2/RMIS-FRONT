@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1914**
+**Latest version: 2026.12.02.1922**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.02.1922
+
+- **Date and time:** 2026-12-02 19:22 (Asia/Manila)
+- **Category:** Bug fix (UI)
+- **Summary:** 'Work Plans' back from a project opened in Milestone Management returns to Milestone Management with the same Project Leader and project picked (was the Work Plan tab, selection lost).
+- **Affected modules:** Work Plan > Milestone Management
+- **Notes:** Frontend only. Opening from the Work Plan tab still goes back to the Work Plan list. The browser Back button is unchanged.
 
 ### 2026.12.02.1914
 

@@ -6,10 +6,18 @@ import { nameOf, projectsByLeader } from "../../lib/workplan";
 import { MilestoneChangesPanel } from "../../pages/MilestoneChangesPage";
 import type { Project } from "../../types/research";
 
-export function MilestoneManagement({ projects, initialStatus, onOpen }: { projects: Project[]; initialStatus: string; onOpen: (id: number) => void }) {
+interface MilestoneManagementProps {
+  projects: Project[];
+  initialStatus: string;
+  initialLeader?: number | null;
+  initialProject?: number | null;
+  onOpen: (id: number, leader: number | null) => void;
+}
+
+export function MilestoneManagement({ projects, initialStatus, initialLeader = null, initialProject = null, onOpen }: MilestoneManagementProps) {
   const [q, setQ] = useState("");
-  const [leaderId, setLeaderId] = useState<number | null>(null);
-  const [projectId, setProjectId] = useState<number | null>(null);
+  const [leaderId, setLeaderId] = useState<number | null>(initialLeader);
+  const [projectId, setProjectId] = useState<number | null>(initialProject);
   const groups = projectsByLeader(projects, q);
   const group = groups.find((g) => g.leader.id === leaderId);
   const project = group?.projects.find((p) => p.id === projectId);
@@ -65,7 +73,7 @@ export function MilestoneManagement({ projects, initialStatus, onOpen }: { proje
                     <p className="font-bold text-sm mt-1" style={{ color: "#0d2a5e" }}>{p.title}</p>
                   </div>
                   <button
-                    onClick={(e) => { e.stopPropagation(); onOpen(p.id); }}
+                    onClick={(e) => { e.stopPropagation(); onOpen(p.id, leaderId); }}
                     className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white"
                     style={{ background: "#0d2a5e" }}
                   >

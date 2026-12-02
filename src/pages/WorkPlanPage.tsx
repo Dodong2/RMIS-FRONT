@@ -15,7 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { MILESTONE_CHANGE_EVENTS, TASK_EVENTS, useRealtime } from "../hooks/useRealtime";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LatePill } from "../components/workplan/ActivityGantt";
-import { STATUS_META, activityTaskCompletion, daysLate, nameOf } from "../lib/workplan";
+import { STATUS_META, activityTaskCompletion, backFromWorkPlanParams, daysLate, nameOf, openWorkPlanParams } from "../lib/workplan";
 import { plannedHoursLabel, workingDays } from "../lib/taskHours";
 import { MILESTONE_CHANGE_ROLE_CODES, personName } from "../lib/roles";
 import { registrationOpen, workAllowed } from "../lib/projectReview";
@@ -875,7 +875,7 @@ function WorkPlanContent() {
   }, [selectedId, listReload]);
   const selected = projects?.find((p) => p.id === selectedId);
   if (selected) {
-    return <WorkPlanDetail project={selected} canEdit={canEdit} now={now} onBack={() => setParams({})} />;
+    return <WorkPlanDetail project={selected} canEdit={canEdit} now={now} onBack={() => setParams(backFromWorkPlanParams(params))} />;
   }
 
   const pageTabs = canManage && (
@@ -900,7 +900,13 @@ function WorkPlanContent() {
         {projects === null ? (
           <div className="h-40 rounded-2xl animate-pulse" style={{ background: "white", border: "1px solid #e2e8f0" }} />
         ) : (
-          <MilestoneManagement projects={projects} initialStatus={params.get("status") ?? ""} onOpen={(id) => setParams({ project: String(id) })} />
+          <MilestoneManagement
+            projects={projects}
+            initialStatus={params.get("status") ?? ""}
+            initialLeader={Number(params.get("leader")) || null}
+            initialProject={Number(params.get("pick")) || null}
+            onOpen={(id, leader) => setParams(openWorkPlanParams(params, id, leader))}
+          />
         )}
       </div>
     );
