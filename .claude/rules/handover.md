@@ -687,7 +687,7 @@ pattern is pre-clone.
 - Test guide 16Z-CX (107), 16Z-CY (108); 16Z-CJ and 16Z-CP revised.
 
 ## Next thing to do in this repo
-1. Carl: push `1c960a7`, `883a0d7` and this handover, plus backend `ac8b168`; redeploy the backend (Tasks 96-102, 106, 107). Netlify should show 2026.12.03.1951.
+1. Carl: push this handover (`1c960a7`, `883a0d7` and backend `ac8b168` are pushed); redeploy the backend (Tasks 96-102, 106, 107). Netlify should show 2026.12.03.1951.
 2. Browser-test 16Z-CX (Excel in Excel: wide columns, Letter landscape) and 16Z-CY (one export bar on Rankings), then 16Z-CW, 16Z-CT..CV, 16Z-CQ..CS, 16Z-CM..CP and the older pending cases.
 3. Open: bell seen state is per browser (a backend field would sync devices, separate task); Analytics page still useState/useEffect, not TanStack Query; only one RIUH account (439) with data. No open client questions.
 4. Every task goes through `dss/CLAUDE.md` (pasted client task notes: implement with defaults, no questions; backlog/visibility changes: plan + GO), bumps `src/version.ts` + `VERSION_HISTORY.md`, and updates `dss/RMIS_Test_Guide_2026-10-28.docx`.
