@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.03.1947**
+**Latest version: 2026.12.03.1951**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.03.1951
+
+- **Date and time:** 2026-12-03 19:51 (Asia/Manila)
+- **Category:** UI fix
+- **Summary:** Decision Support, Rankings & Scores tab: the second export bar (Export PDF/Word) is removed; Full Ranking Summary (Excel/PDF/Word) is the only export there.
+- **Affected modules:** Decision Support System
+- **Notes:** Task 108. Indicators & Weights and Decision Records keep their Export PDF/Word.
 
 ### 2026.12.03.1947
 
