@@ -1,6 +1,6 @@
 # RMIS Version History
 
-**Latest version: 2026.12.02.1947**
+**Latest version: 2026.12.03.1947**
 
 ## How versioning works
 
@@ -15,6 +15,14 @@
 - A backend-only change is shown on the site only after the frontend is redeployed with the new version.
 
 ## Versions
+
+### 2026.12.03.1947
+
+- **Date and time:** 2026-12-03 19:47 (Asia/Manila)
+- **Category:** Fix (backend, export)
+- **Summary:** Analytics Excel exports (chart drill-downs, DSS Full Ranking Summary) print on Letter landscape, and each column is as wide as its text (max 50, longer text wraps), so rows are no longer very tall.
+- **Affected modules:** Analytics, Decision Support (Excel export)
+- **Notes:** Backend Task 107 (rmis-backend ac8b168). PDF and Word unchanged. No frontend code change.
 
 ### 2026.12.02.1947
 
